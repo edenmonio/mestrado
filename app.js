@@ -22,7 +22,46 @@ async function derive(p,s){let m=await crypto.subtle.importKey("raw",new TextEnc
 async function enc(s){let iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(s));return {iv:encode(iv),cipher:encode(cipher)}}
 async function dec(x){return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:decode(x.iv)},key,decode(x.cipher)))}
 function vault(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
-async function gate(){try{
+
+const AUTH_KEY="ppgcinf.auth.v1",TRUST_KEY="ppgcinf.trustedUntil.v1",TRUST_MS=24*60*60*1000;
+async function passwordVerifier(password,salt){
+ const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,256);
+ return encode(bits);
+}
+function authConfig(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||"null")}catch(e){return null}}
+function authScreen(){
+ const root=$("#authRoot");if(!root)return;
+ $("#appShell").hidden=true;root.hidden=false;
+ const cfg=authConfig(),setup=!cfg;
+ root.innerHTML='<main class="vault-gate"><form class="vault-card" id="authForm"><div class="vault-logo">m</div><div class="eyebrow">ACESSO PROTEGIDO</div><h1>'+(setup?"Crie uma senha para seu painel":"Bem-vinda de volta")+'</h1><p>'+(setup?"Defina uma senha para proteger o acesso ao seu acompanhamento do mestrado.":"Digite sua senha para abrir seu painel do PPGCINF.")+'</p><div class="field"><label for="vaultPassword">'+(setup?"Nova senha":"Senha")+'</label><div class="password-wrap"><input id="vaultPassword" name="password" type="password" minlength="8" autocomplete="'+(setup?"new-password":"current-password")+'" required placeholder="Pelo menos 8 caracteres"></div></div>'+(setup?'<div class="field"><label for="vaultConfirm">Confirme a senha</label><input id="vaultConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Digite novamente"></div>':'')+'<label class="remember-row"><input id="rememberDevice" type="checkbox" checked> Confiar neste navegador por 1 dia</label><button class="btn primary auth-submit" type="submit">'+(setup?"Salvar senha e entrar":"Entrar no painel")+'</button><p class="error" id="authError" role="alert"></p><div class="privacy">O navegador poderá oferecer salvar e preencher sua senha. A opção de confiança mantém o acesso liberado neste navegador por 24 horas. Isso é uma barreira de acesso local, não substitui uma conta com autenticação em servidor.</div></form></main>';
+ const form=$("#authForm"),pass=$("#vaultPassword");
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const err=$("#authError"),value=pass.value;
+  err.textContent="";
+  if(value.length<8){err.textContent="Use uma senha com pelo menos 8 caracteres.";return}
+  try{
+   if(setup){
+    if(value!==$("#vaultConfirm").value){err.textContent="As senhas não coincidem.";return}
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    localStorage.setItem(AUTH_KEY,JSON.stringify({salt:encode(salt),verifier:await passwordVerifier(value,salt)}));
+   }else{
+    const expected=await passwordVerifier(value,decode(cfg.salt));
+    if(expected!==cfg.verifier){err.textContent="Senha incorreta. Tente novamente.";pass.focus();return}
+   }
+   if($("#rememberDevice").checked)localStorage.setItem(TRUST_KEY,String(Date.now()+TRUST_MS));
+   else localStorage.removeItem(TRUST_KEY);
+   root.hidden=true;await openPanel();
+  }catch(ex){console.error(ex);err.textContent="Não foi possível validar a senha neste navegador."}
+ });
+}
+function requireAccess(){
+ const expiry=Number(localStorage.getItem(TRUST_KEY)||0);
+ if(authConfig()&&expiry>Date.now()){ $("#authRoot").hidden=true;openPanel(); }
+ else authScreen();
+}
+
+async function openPanel(){try{
  const keyName="ppgcinf.autoKey.v1";let token=localStorage.getItem(keyName);
  if(!token){token=encode(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem(keyName,token)}
  const raw=await crypto.subtle.importKey("raw",decode(token),"PBKDF2",false,["deriveKey"]);
@@ -128,7 +167,7 @@ $("#fileInput")?.addEventListener("change",async e=>{await addFiles(e.target.fil
 $$("[data-open-file]").forEach(b=>b.addEventListener("click",()=>downloadFile(b.dataset.openFile)));
 $$("[data-remove-file]").forEach(b=>b.addEventListener("click",async()=>{if(confirm("Excluir arquivo?")){await deleteStored(b.dataset.removeFile);data.attachments=data.attachments.filter(x=>x.id!==b.dataset.removeFile);await save();selection()}}));
 $("#timerStart")?.addEventListener("click",startTimer);$("#timerPause")?.addEventListener("click",pause);$("#timerReset")?.addEventListener("click",resetTimer)}
-function bindGlobal(){$(".nav").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.view;render()}));$("#viewRoot").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.homeNav){view=b.dataset.homeNav;render();return}if(b.dataset.selectionTab){sTab=b.dataset.selectionTab;selection();return}if(b.dataset.researchTab){rTab=b.dataset.researchTab;research();return}if(b.dataset.prepTab){pTab=b.dataset.prepTab;prep();return}});$("#timerToggle").addEventListener("click",()=>timer.on?pause():startTimer());$("#backupBtn").addEventListener("click",makeBackup);$("#backupInput").addEventListener("change",restore)}
+function bindGlobal(){$(".nav").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.view;render()}));$("#viewRoot").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.homeNav){view=b.dataset.homeNav;render();return}if(b.dataset.selectionTab){sTab=b.dataset.selectionTab;selection();return}if(b.dataset.researchTab){rTab=b.dataset.researchTab;research();return}if(b.dataset.prepTab){pTab=b.dataset.prepTab;prep();return}});$("#timerToggle").addEventListener("click",()=>timer.on?pause():startTimer());$("#lockBtn")?.addEventListener("click",()=>{localStorage.removeItem(TRUST_KEY);pause();authScreen()});$("#backupBtn").addEventListener("click",makeBackup);$("#backupInput").addEventListener("change",restore)}
 function timeText(){return [Math.floor(timer.left/3600),Math.floor(timer.left%3600/60),timer.left%60].map(x=>String(x).padStart(2,"0")).join(":")}
 function updateTimer(){if($("#timerClock"))$("#timerClock").textContent=timeText();if($("#timerBig"))$("#timerBig").textContent=timeText();if($("#timerToggle"))$("#timerToggle").textContent=timer.on?"Pausar":"Iniciar treino"}
 function startTimer(){if(timer.on)return;if(timer.left<=0)timer.left=10800;timer.on=true;timer.id=setInterval(()=>{timer.left=Math.max(0,timer.left-1);updateTimer();if(!timer.left){pause();msg("Treino concluído.")}},1000);updateTimer()}
@@ -143,4 +182,4 @@ async function addFiles(list,area){for(let f of Array.from(list||[])){try{let iv
 async function downloadFile(id){try{let f=await getFile(id),plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:decode(f.iv)},key,f.cipher),u=URL.createObjectURL(new Blob([plain],{type:f.type})),a=document.createElement("a");a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){msg("Arquivo não encontrado; confira o backup.")}}
 async function makeBackup(){try{await save();let fs=await allFiles(),b={format:"ppgcinf-backup-enc-v1",keyToken:localStorage.getItem("ppgcinf.autoKey.v1"),vault:localStorage.getItem(KEY),files:fs.map(f=>({id:f.id,name:f.name,type:f.type,size:f.size,iv:f.iv,cipher:encode(f.cipher)}))},u=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="backup-ppgcinf-criptografado-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);msg("Backup exportado.")}catch(e){msg("Falha ao exportar backup.")}}
 async function restore(e){let f=e.target.files&&e.target.files[0];if(!f)return;try{let b=JSON.parse(await f.text());if(b.format!=="ppgcinf-backup-enc-v1"||!b.vault||!b.keyToken)throw 0;if(!confirm("Restaurar este backup? Os dados locais atuais serão substituídos."))return;localStorage.setItem("ppgcinf.autoKey.v1",b.keyToken);localStorage.setItem(KEY,b.vault);let d=await db();await new Promise((res,rej)=>{let t=d.transaction("files","readwrite"),s=t.objectStore("files");s.clear();(b.files||[]).forEach(x=>s.put({id:x.id,name:x.name,type:x.type,size:x.size,iv:x.iv,cipher:decode(x.cipher).buffer}));t.oncomplete=()=>{d.close();res()};t.onerror=()=>{d.close();rej(t.error)}});key=null;data=null;gate("")}catch(err){msg("Backup inválido ou danificado.")}finally{e.target.value=""}}
-document.addEventListener("DOMContentLoaded",()=>{if(!window.crypto||!crypto.subtle||!window.indexedDB){$("#appShell").hidden=false;$("#viewRoot").innerHTML='<section class="card"><h1>Navegador incompatível</h1><p>Este painel exige HTTPS, Web Crypto e IndexedDB.</p></section>';return}bindGlobal();gate()});
+document.addEventListener("DOMContentLoaded",()=>{if(!window.crypto||!crypto.subtle||!window.indexedDB){$("#appShell").hidden=false;$("#viewRoot").innerHTML='<section class="card"><h1>Navegador incompatível</h1><p>Este painel exige HTTPS, Web Crypto e IndexedDB.</p></section>';return}bindGlobal();requireAccess()});
