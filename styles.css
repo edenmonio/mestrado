@@ -70,3 +70,5 @@ h1{font-size:30px}h2{font-size:18px}h3{font-size:16px}
 .deadline-banner{display:grid;gap:2px;min-width:250px;max-width:440px;padding:7px 12px;border-left:3px solid var(--rose);background:#fbf7fa;border-radius:0 9px 9px 0}.deadline-kicker{font-size:9px;font-weight:850;letter-spacing:.09em;color:var(--plum2)}.deadline-banner b{font-size:12px;color:var(--ink);line-height:1.25}.deadline-banner small{font-size:10px;color:var(--muted);line-height:1.25}.top-actions{gap:9px}.deadline-banner{margin-right:4px}
 @media(max-width:820px){.deadline-banner{min-width:190px;max-width:300px}.deadline-banner b{font-size:10px}.deadline-banner small{font-size:9px}}
 @media(max-width:560px){.top-actions{width:100%;gap:6px}.deadline-banner{flex:1;min-width:0;max-width:none;padding:5px 8px}.deadline-banner b{font-size:10px}.deadline-banner small{font-size:9px}.top-actions #lockBtn,.top-actions #backupBtn{flex-shrink:0}}
+
+#mainNav .nav.active,#mainNav .nav[data-current="true"]{background:var(--soft)!important;color:var(--plum2)!important;font-weight:850!important;box-shadow:inset 3px 0 0 var(--plum)}#mainNav .nav[aria-current="page"]{outline:0}
