@@ -274,3 +274,64 @@ header.topbar{
 @media(max-width:650px){
   .sidebar-foot{display:none !important}
 }
+
+
+/* Barra lateral: dimensões, tipografia e espaçamento no padrão do IFG */
+#appShell .sidebar{
+  width:230px;
+  padding:26px 16px;
+}
+#appShell .main{
+  margin-left:230px;
+}
+#appShell #mainNav .nav{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  min-width:0;
+  gap:12px;
+  padding:12px;
+  border-radius:9px;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:14px;
+  font-weight:650;
+  line-height:1.4;
+  white-space:normal;
+  text-align:left;
+}
+#appShell #mainNav .nav i{
+  width:20px;
+  flex:0 0 20px;
+  font-size:17px;
+  line-height:1;
+  text-align:center;
+}
+#appShell #mainNav .nav.active{font-weight:800}
+
+/* Navegação compacta no mesmo padrão responsivo do IFG */
+@media(max-width:820px){
+  #appShell .sidebar{
+    width:65px;
+    padding:18px 8px;
+  }
+  #appShell .main{margin-left:65px}
+  #appShell #mainNav .nav{
+    justify-content:center;
+    gap:0;
+    padding:12px 5px;
+    font-size:0;
+  }
+  #appShell #mainNav .nav i{
+    width:22px;
+    flex:0 0 22px;
+    font-size:18px;
+  }
+}
+@media(max-width:650px){
+  #appShell .sidebar{
+    width:55px;
+    padding:16px 6px;
+  }
+  #appShell .main{margin-left:55px}
+}
