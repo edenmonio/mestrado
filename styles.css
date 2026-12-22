@@ -64,3 +64,5 @@ h1{font-size:30px}h2{font-size:18px}h3{font-size:16px}
 .vault-card .field input{width:100%;border:1px solid #e5dce8;border-radius:8px;padding:12px;font-size:14px}
 .vault-card .privacy{font-size:11px;line-height:1.6}
 @media(max-width:560px){#lockBtn{font-size:11px;padding:8px}}
+
+.start-steps{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-left:24px;margin:12px 0 0}.start-steps li{font:inherit;font-size:15px;line-height:1.75;padding:4px 0;color:var(--ink)}.reading-update input{width:76px;border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}.reading-update{margin-top:8px}
