@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: monitoramento-edital-main
+  cancel-in-progress: false
+
 jobs:
   monitorar:
     runs-on: ubuntu-latest
@@ -32,5 +36,7 @@ jobs:
           git add monitoramento.json
           if ! git diff --cached --quiet; then
             git commit -m "Atualizar monitoramento do edital PPGCINF"
+            git fetch origin main
+            git rebase origin/main
             git push
           fi
