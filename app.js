@@ -88,6 +88,58 @@ function migratePrepFichamentos(){
  p.fichamentosMigrated=true;
  return true;
 }
+function addCadernoEntry(section,title,body,meta={}){
+ const p=data.prep||(data.prep={});p.cadernoEntries=Array.isArray(p.cadernoEntries)?p.cadernoEntries:[];
+ const entry={id:"caderno-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),section,title:String(title||"Registro sem título").trim(),body:String(body||""),tag:meta.tag||"",subtitle:meta.subtitle||"",reference:meta.reference||"",origin:meta.origin||"",createdAt:meta.createdAt||new Date().toISOString()};
+ p.cadernoEntries.unshift(entry);return entry;
+}
+function migratePrepCaderno(){
+ const p=data.prep||(data.prep={});
+ if(p.cadernoArchiveMigrated)return false;
+ p.cadernoEntries=Array.isArray(p.cadernoEntries)?p.cadernoEntries:[];
+ const add=(section,title,body,meta={})=>{
+  if(!String(body||"").trim())return;
+  p.cadernoEntries.push({id:"caderno-migrado-"+section+"-"+p.cadernoEntries.length,title:String(title||"Registro anterior"),body:String(body),section,tag:meta.tag||"",subtitle:meta.subtitle||"",reference:meta.reference||"",origin:meta.origin||"",createdAt:meta.createdAt||new Date().toISOString(),migrated:true});
+ };
+ const migratedReadingBodies=new Set();
+ (p.fichamentos||[]).forEach(n=>{
+  const fromReading=!!n.migrated;
+  add(fromReading?"reading":"fichamentos",fromReading?String(n.title||"Fichamento").replace(/^Fichamento\s*[—-]\s*/i,""):n.title,n.body,{
+   tag:fromReading?"Leitura migrada":"Fichamento",
+   subtitle:fromReading?"Anotações de leitura anteriores":"",
+   reference:n.reference||"",
+   origin:fromReading?"Plano de leitura":"Fichamentos",
+   createdAt:n.updatedAt||""
+  });
+  if(fromReading&&String(n.body||"").trim())migratedReadingBodies.add(String(n.body).trim());
+ });
+ (p.readings||[]).forEach(row=>{
+  const body=String(row.notes||"").trim();if(!body||migratedReadingBodies.has(body))return;
+  add("reading",row.title||"Leitura",body,{tag:"Anotações de leitura",subtitle:[row.date,row.start&&row.end?"páginas "+row.start+"–"+row.end:""].filter(Boolean).join(" · "),origin:"Plano de leitura"});
+ });
+ Object.entries(p.themeNotes||{}).forEach(([key,body])=>{
+  const number=Number(key)+1;
+  add("written","Tema "+number,body,{tag:"Tema "+number,subtitle:["Informação como objeto de estudo da Ciência da Informação","Ciência da Informação: perspectivas epistemológicas e dimensões sociais","Interdisciplinaridade na Ciência da Informação"][number-1]||"",origin:"Prova escrita"});
+ });
+ add("written","Anotações gerais da prova escrita",p.notes,{tag:"Anotações gerais",origin:"Prova escrita"});
+ (p.oralNotes||[]).forEach(n=>add("oral",n.title||"Anotações da prova oral",n.body,{tag:"Prova oral",origin:"Prova oral",createdAt:n.updatedAt||""}));
+ add("oral","Anotações gerais da prova oral",p.oral,{tag:"Anotações gerais",origin:"Prova oral"});
+ (p.notebook||[]).forEach(n=>add("free",n.title||"Anotação livre",n.body,{tag:"Anotação livre",origin:"Anotações livres",createdAt:n.updatedAt||""}));
+ p.themeDrafts=p.themeDrafts||{};
+ p.writtenDraft=p.writtenDraft||"";
+ p.oralNotesDraft=p.oralNotesDraft||{title:"",body:""};
+ p.fichamentosDraft=p.fichamentosDraft||{title:"",reference:"",body:""};
+ p.notebookDraft=p.notebookDraft||{title:"",body:""};
+ p.cadernoArchiveMigrated=true;
+ return true;
+}
+function cadernoArchiveSection(section,title,description,emptyText){
+ const entries=(data.prep.cadernoEntries||[]).filter(x=>x.section===section).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+ let h='<section class="card archive-library"><div class="cardhead"><div><h2>'+title+'</h2><p class="small">'+description+'</p></div><span class="small">'+entries.length+' registro(s)</span></div>';
+ if(!entries.length)return h+'<div class="empty">'+emptyText+'</div></section>';
+ h+=entries.map(e=>'<article class="archive-entry"><div class="archive-entry-head"><div>'+(e.tag?'<span class="archive-entry-tag">'+esc(e.tag)+'</span>':'')+'<h3>'+esc(e.title||"Registro")+'</h3>'+(e.subtitle?'<p class="small">'+esc(e.subtitle)+'</p>':'')+(e.reference?'<p class="small">'+esc(e.reference)+'</p>':'')+'</div><button type="button" class="btn-small danger" data-archive-delete="'+esc(e.id)+'">Excluir</button></div><div class="archive-entry-body">'+esc(e.body||"")+'</div><p class="archive-entry-meta">'+(e.origin?"Origem: "+esc(e.origin)+" · ":"")+"Salvo em "+(e.createdAt?new Date(e.createdAt).toLocaleString("pt-BR"):"data anterior")+'</p></article>').join("");
+ return h+'</section>';
+}
 async function openPanel(){try{
  const keyName="ppgcinf.autoKey.v1";let token=localStorage.getItem(keyName);
  if(!token){token=encode(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem(keyName,token)}
@@ -96,7 +148,7 @@ async function openPanel(){try{
  key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:1000,hash:"SHA-256"},raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
  const v=vault();
  if(v&&v.iv&&v.cipher){data=JSON.parse(await dec({iv:v.iv,cipher:v.cipher}));data.prep=data.prep||{};data.prep.themeNotes=data.prep.themeNotes||{};data.prep.readings=data.prep.readings||[];data.prep.oralNotes=Array.isArray(data.prep.oralNotes)?data.prep.oralNotes:[];data.prep.oralNotesDraft=data.prep.oralNotesDraft||{title:"",body:""};data.prep.oralNotesActive=data.prep.oralNotesActive||"";data.prep.oral=data.prep.oral||"";data.prep.notebook=Array.isArray(data.prep.notebook)?data.prep.notebook:[];data.prep.notebookDraft=data.prep.notebookDraft||{title:"",body:""};data.prep.notebookActive=data.prep.notebookActive||"";data.prep.fichamentos=Array.isArray(data.prep.fichamentos)?data.prep.fichamentos:[];data.prep.fichamentosDraft=data.prep.fichamentosDraft||{title:"",reference:"",body:""};data.prep.fichamentosActive=data.prep.fichamentosActive||"";data.research.matrix=Array.isArray(data.research.matrix)?data.research.matrix:[];data.timerSoundEnabled=data.timerSoundEnabled!==false;data.projectPlan=data.projectPlan||{searches:[]};data.projectPlan.searches=data.projectPlan.searches||[];data.planning=data.planning||{items:[],sessions:[]};data.planning.items=Array.isArray(data.planning.items)?data.planning.items:[];data.planning.sessions=Array.isArray(data.planning.sessions)?data.planning.sessions:[]}else{data=fresh();await save()}
- const migratedFichamentos=migratePrepFichamentos();if(migratedFichamentos)await save();
+ const migratedFichamentos=migratePrepFichamentos();const migratedCaderno=migratePrepCaderno();if(migratedFichamentos||migratedCaderno)await save();
  data.timerSoundEnabled=data.timerSoundEnabled!==false;restoreTimerState();
  $("#appShell").hidden=false;render();
  }catch(err){console.error("Falha ao iniciar PPGCINF:",err);$("#appShell").hidden=false;$("#viewRoot").innerHTML='<section class="card"><h1>Não foi possível abrir o painel</h1><p>O navegador não conseguiu ler os dados locais. Detalhe: <b>'+esc(err&&err.name?err.name:"erro desconhecido")+'</b> — '+esc(err&&err.message?err.message:"sem detalhes")+'</p><p>Se você ainda não cadastrou informações importantes, pode reiniciar o armazenamento deste site. Isso apaga somente os dados locais deste painel neste navegador.</p><button class="btn primary" id="resetLocal">Reiniciar painel</button></section>';const rb=$("#resetLocal");if(rb)rb.addEventListener("click",()=>{if(!confirm("Apagar os dados locais deste painel e começar do zero? Esta ação não pode ser desfeita."))return;try{localStorage.removeItem(KEY);localStorage.removeItem("ppgcinf.autoKey.v1");location.reload()}catch(e){alert("O navegador está bloqueando o armazenamento local. Permita dados do site e recarregue.")}})}}
