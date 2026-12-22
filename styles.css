@@ -1250,3 +1250,50 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
   }
   #appShell #viewRoot .home-milestones-card .home-milestone-date{min-height:52px}
 }
+
+
+/* Exportação seletiva e importação da seção Pesquisa */
+#appShell #viewRoot .research-export-toolbar .cardhead{
+  align-items:flex-start;
+  flex-wrap:wrap;
+}
+#appShell #viewRoot .research-export-toolbar .buttonrow{
+  margin-left:auto;
+  justify-content:flex-end;
+}
+#appShell #viewRoot .research-export-checks{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  column-gap:18px;
+  margin-top:8px;
+}
+#appShell #viewRoot .research-export-checks .check{
+  padding:8px 0;
+}
+#appShell #viewRoot .research-export-toolbar .file-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:white;
+  color:var(--ink);
+  padding:9px 12px;
+  font-size:12px;
+  font-weight:750;
+  line-height:1.25;
+  white-space:nowrap;
+}
+#appShell #viewRoot .research-export-toolbar .file-btn:hover{
+  background:#faf7fb;
+}
+@media(max-width:700px){
+  #appShell #viewRoot .research-export-toolbar .buttonrow{
+    margin-left:0;
+    justify-content:flex-start;
+  }
+  #appShell #viewRoot .research-export-checks{
+    grid-template-columns:1fr;
+  }
+}
