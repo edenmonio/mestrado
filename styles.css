@@ -650,7 +650,7 @@ body{
 #appShell .topbar .top-actions #deadlineBanner{
   background:#8b586b !important;
   border:1px solid #a16b7d !important;
-  border-left:3px solid #e2b8c5 !important;
+  border-left:1px solid #a16b7d !important;
   border-radius:10px !important;
   color:#fff !important;
 }
