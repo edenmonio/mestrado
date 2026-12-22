@@ -1446,3 +1446,8 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
 #appShell #viewRoot .prep-save-row{display:flex;justify-content:flex-end;margin-top:12px}
 #appShell #viewRoot .prep-save-row .btn{min-width:112px}
 @media(max-width:700px){#appShell #viewRoot .prep-info-items{grid-template-columns:1fr}}
+
+
+/* Biblioteca integrada: anotações de leitura mais compactas */
+#appShell #viewRoot .reading-note-field .notebook-writing{min-height:145px}
+#appShell #viewRoot .oral-notes-card .notebook-writing{min-height:260px}
