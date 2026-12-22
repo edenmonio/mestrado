@@ -56,3 +56,11 @@ h1{font-size:30px}h2{font-size:18px}h3{font-size:16px}
 .calendar-event{padding:12px 0;border-bottom:1px solid var(--line)}.calendar-event:last-child{border:0}.calendar-event b{font-size:15px}.calendar-event p{font-size:13px;color:var(--muted);line-height:1.55}
 .theme-study{margin-bottom:14px}.theme-number{font-size:11px;letter-spacing:.12em;font-weight:850;color:var(--rose);margin-bottom:7px}.theme-study>p{font-size:15px;line-height:1.7;color:var(--muted)}.theme-study h3{margin:17px 0 8px;color:var(--plum2)}.theme-study ul{padding-left:22px;margin:8px 0}.theme-study li{font-size:14px;line-height:1.7;margin:6px 0;color:var(--ink)}
 @media(max-width:560px){h1{font-size:25px}.sub{font-size:14px}.cal-cell{min-height:46px;padding:6px;font-size:12px}.calendar-grid{gap:3px}.calendar-head .secondary{padding:8px;font-size:11px}}
+
+.password-wrap{display:flex;gap:6px}.password-wrap input{flex:1;min-width:0}
+.remember-row{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--plum2);margin:12px 0 16px}
+.remember-row input{width:17px;height:17px;accent-color:var(--plum)}
+.auth-submit{width:100%;padding:12px;font-size:14px}
+.vault-card .field input{width:100%;border:1px solid #e5dce8;border-radius:8px;padding:12px;font-size:14px}
+.vault-card .privacy{font-size:11px;line-height:1.6}
+@media(max-width:560px){#lockBtn{font-size:11px;padding:8px}}
