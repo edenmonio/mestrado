@@ -1487,3 +1487,81 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
 #appShell #viewRoot .prep-tab{width:max-content;max-width:100%;}
 #appShell #viewRoot .prep-tab button{font-size:12px;padding:9px 11px}
 @media(max-width:700px){#appShell #viewRoot .archive-entry{padding:14px}#appShell #viewRoot .archive-entry-body{padding:12px;font-size:12px}#appShell #viewRoot .prep-tab{width:100%}#appShell #viewRoot .prep-tab button{font-size:11px;padding:8px 9px}}
+
+
+/* Pesquisa: exportação compacta e botão de salvamento manual */
+#appShell #viewRoot .research-export-toolbar{
+  padding:12px 15px !important;
+  margin-bottom:14px;
+  border:1px solid var(--line);
+  background:#fcfafc;
+}
+#appShell #viewRoot .research-export-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px 16px;
+  flex-wrap:wrap;
+}
+#appShell #viewRoot .research-export-label{
+  display:flex;
+  align-items:baseline;
+  gap:9px;
+  min-width:0;
+}
+#appShell #viewRoot .research-export-label b{
+  color:var(--plum);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.02em;
+}
+#appShell #viewRoot .research-export-label span{
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.35;
+}
+#appShell #viewRoot .research-export-head .buttonrow{gap:6px}
+#appShell #viewRoot .research-export-head .primary,
+#appShell #viewRoot .research-export-head .file-btn{
+  min-height:29px;
+  padding:6px 9px;
+  font-size:10px;
+  line-height:1.2;
+}
+#appShell #viewRoot .research-export-options{margin-top:7px}
+#appShell #viewRoot .research-export-options summary{
+  width:max-content;
+  color:var(--plum);
+  cursor:pointer;
+  font-size:9px;
+  font-weight:750;
+  line-height:1.4;
+}
+#appShell #viewRoot .research-export-options .research-export-checks{
+  margin-top:6px;
+}
+#appShell #viewRoot .research-export-options > .small{
+  margin:7px 0 0;
+  font-size:9px;
+}
+#appShell #viewRoot .research-manual-save{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:12px;
+  margin:0 0 14px;
+}
+#appShell #viewRoot .research-manual-save span{
+  color:var(--muted);
+  font-size:10px;
+}
+#appShell #viewRoot .research-manual-save button{
+  padding:7px 11px;
+  font-size:10px;
+}
+#appShell #viewRoot .research-criteria{margin-top:13px !important}
+@media(max-width:650px){
+  #appShell #viewRoot .research-export-label{display:block}
+  #appShell #viewRoot .research-export-label span{display:block;margin-top:2px}
+  #appShell #viewRoot .research-manual-save{justify-content:space-between}
+}
