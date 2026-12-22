@@ -237,36 +237,208 @@ if(sTab==="proficiency")h+=checklist("Proficiência em inglês","Mestrado exige 
 if(sTab==="documents")h+='<div class="grid g2"><section class="card"><h2>Checklist documental</h2>'+checks(TASKS.documents)+'</section><section class="card"><h2>Arquivos do processo</h2><p class="small">Arquivos criptografados no navegador. Não são enviados ao GitHub.</p><div class="field mt"><label>Vincular à área</label><select id="fileArea"><option>Inscrição</option><option>Isenção</option><option>Ações afirmativas trans</option><option>Lattes</option><option>Proficiência</option><option>Projeto</option><option>Outro</option></select></div><label class="secondary" for="fileInput">+ Adicionar arquivo</label><input id="fileInput" type="file" multiple hidden><div class="mt" id="fileList">'+fileList()+'</div></section></div>';
 $("#viewRoot").innerHTML=h;bindView()}
 function field(label,path,val,placeholder,large){return '<div class="field"><label>'+label+'</label><textarea '+(large?'class="large"':'')+' data-field="'+path+'" placeholder="'+esc(placeholder||"")+'">'+esc(val||"")+'</textarea></div>'}
+const RESEARCH_EXPORT_SECTIONS=[
+ ["theme","Tema e pergunta"],["plan","Plano do projeto"],["works","Obras e autoria"],
+ ["references","Referencial"],["matrix","Matriz de leitura"],["draft","Projeto de mestrado"],["ideas","Caderno de ideias"]
+];
+function getResearchExportSelection(){
+ const current=data.research.exportSelection||{},result={};
+ RESEARCH_EXPORT_SECTIONS.forEach(([id])=>result[id]=current[id]!==false);
+ return result;
+}
+function researchExportToolbar(){
+ const selection=getResearchExportSelection();
+ return '<section class="card research-export-toolbar"><div class="cardhead"><div><h2>Exportar e importar Pesquisa</h2><p class="small">Marque as partes que deseja baixar. Você também pode editar o documento no Word e importá-lo de volta.</p></div><div class="buttonrow"><button type="button" class="primary" id="exportResearchDoc">Baixar selecionados (.doc)</button><label class="btn top-control file-btn">Importar documento (.doc / .docx)<input id="researchImportInput" type="file" accept=".doc,.docx,.html,.htm" hidden></label></div></div><div class="research-export-checks">'+RESEARCH_EXPORT_SECTIONS.map(([id,label])=>'<label class="check"><input type="checkbox" data-research-export="'+id+'" '+(selection[id]?'checked':'')+'><span><strong>'+label+'</strong></span></label>').join("")+'</div><p class="small">Na importação, somente as partes marcadas serão atualizadas. Partes vazias ou não reconhecidas são preservadas.</p></section>';
+}
 function exportResearchDoc(){
- const r=data.research||{}, pp=data.projectPlan||{};
- const clean=value=>String(value??"").trim();
- const section=(title,body)=>'<section><h2>'+esc(title)+'</h2>'+body+'</section>';
- const paragraph=(label,value)=>clean(value)?'<h3>'+esc(label)+'</h3><p>'+esc(value)+'</p>':'';
- const list=(rows,render)=>rows.length?'<ol>'+rows.map(x=>'<li>'+render(x)+'</li>').join("")+'</ol>':'<p>Sem registros nesta parte.</p>';
- const parts=[];
- parts.push(section("1. Tema e pergunta",
-  paragraph("Título provisório",r.title)+paragraph("Pergunta de pesquisa",r.question)+paragraph("Objetivo geral",r.objective)+paragraph("Objetivos específicos",r.specific)+paragraph("Justificativa e relevância",r.justification)+paragraph("Delimitação do objeto e corpus",r.delimitation)+paragraph("Metodologia em hipótese",r.method)+paragraph("Linha de pesquisa em avaliação",r.line)+paragraph("Diretrizes em avaliação",r.directions)+paragraph("Relação com o TCC",r.tcc)||"<p>Sem texto preenchido.</p>"));
- const planTasks=[
+ const r=data.research||{},pp=data.projectPlan||{},selected=getResearchExportSelection();
+ const section=(id,title,body)=>selected[id]?'<section><h2>'+title+'</h2>'+body+'</section>':"";
+ const field=(label,value)=>'<h3>'+label+'</h3><p>'+esc(value||"")+'</p>';
+ const record=(title,values)=>'<article><h3>'+title+'</h3>'+values.map(([label,value])=>'<p><b>'+label+':</b> '+esc(value||"")+'</p>').join("")+'</article>';
+ const blocks=[];
+ blocks.push(section("theme","1. Tema e pergunta",[
+  field("Título provisório",r.title),field("Pergunta de pesquisa",r.question),field("Objetivo geral",r.objective),
+  field("Objetivos específicos",r.specific),field("Justificativa e relevância",r.justification),
+  field("Delimitação do objeto e corpus",r.delimitation),field("Metodologia em hipótese",r.method),
+  field("Linha de pesquisa em avaliação",r.line),field("Diretrizes em avaliação",r.directions),
+  field("Relação com o TCC",r.tcc)
+ ].join("")));
+ const tasks=[
   ["pp1","22/12–04/01 · Reconhecer o tema"],["pp2","05/01–18/01 · Mapear pesquisas existentes"],
   ["pp3","19/01–01/02 · Delimitar objeto e lacuna"],["pp4","02/02–15/02 · Construir teoria e método"],
   ["pp5","16/02–22/02 · Escrever primeira versão"],["pp6","23/02–01/03 · Revisar"],
   ["pp7","02/03–04/03 · Finalizar"]
  ];
- const planHtml='<ul>'+planTasks.map(([id,label])=>'<li>'+esc(label)+' — '+(data.checks&&data.checks[id]?"Concluído":"Pendente")+'</li>').join("")+'</ul>'+
-  '<h3>Diário de busca bibliográfica</h3>'+list(Array.isArray(pp.searches)?pp.searches:[],x=>'<b>'+esc(x.database)+' · '+esc(x.date||"")+'</b><p>Estratégia: '+esc(x.query)+'</p><p>Resultados: '+esc(x.count||0)+' · Selecionados: '+esc(x.selected||0)+'</p><p>'+esc(x.notes||"")+'</p>');
- parts.push(section("2. Plano do projeto",planHtml));
- parts.push(section("3. Obras e autoria",list(Array.isArray(r.works)?r.works:[],x=>'<b>'+esc(x.creator)+' — '+esc(x.title)+'</b><p>'+esc([x.year,x.format,x.circulation].filter(Boolean).join(" · "))+'</p><p>'+esc(x.notes||"")+'</p>'+(x.url?'<p>Fonte: '+esc(x.url)+'</p>':''))));
- parts.push(section("4. Referencial",list(Array.isArray(r.references)?r.references:[],x=>'<b>'+esc(x.author)+' ('+esc(x.year||"s.d.")+')</b><p>'+esc(x.title)+' · '+esc(x.type||"")+'</p><p>'+esc(x.notes||"")+'</p>'+(x.url?'<p>Link/DOI: '+esc(x.url)+'</p>':''))));
- parts.push(section("5. Matriz de leitura",list(Array.isArray(r.matrix)?r.matrix:[],x=>'<b>'+esc(x.author)+' ('+esc(x.year||"s.d.")+')</b><p>'+esc(x.title)+' · '+esc(x.type||"")+'</p><p><b>Conceitos:</b> '+esc(x.concepts||"—")+'</p><p><b>Argumento:</b> '+esc(x.argument||"—")+'</p><p><b>Método:</b> '+esc(x.method||"—")+'</p><p><b>Contribuição:</b> '+esc(x.contribution||"—")+'</p><p><b>Críticas:</b> '+esc(x.critique||"—")+'</p>'+(x.url?'<p>Link/DOI: '+esc(x.url)+'</p>':''))));
- parts.push(section("6. Projeto de mestrado",
-  paragraph("1. Introdução: contexto, problema, objetivos e justificativa",r.intro)+paragraph("2. Revisão da literatura preliminar",r.literature)+paragraph("3. Metodologia preliminar",r.methodDraft)+paragraph("4. Impacto social",r.impact)+paragraph("5. Resultados potenciais",r.results)+paragraph("6. Cronograma de 24 meses",r.schedule)+paragraph("7. Referências",r.refsDraft)||"<p>O projeto ainda não tem texto preenchido.</p>"));
- parts.push(section("7. Caderno de ideias",list(Array.isArray(r.ideas)?r.ideas:[],x=>'<b>'+esc(x.title)+'</b><p>'+esc(x.date||"")+'</p><p>'+esc(x.body)+'</p>')));
- const html='<!doctype html><html><head><meta charset="utf-8"><title>Pesquisa — PPGCINF/UnB</title><style>body{font-family:Arial,sans-serif;color:#222;line-height:1.55;margin:2.5cm}h1{font-size:20pt;margin-bottom:4pt}h2{font-size:15pt;margin:24pt 0 10pt;border-bottom:1px solid #bbb;padding-bottom:4pt}h3{font-size:11pt;margin:15pt 0 4pt}p,li{font-size:10.5pt;white-space:pre-wrap;margin:3pt 0 7pt}section{page-break-inside:auto}li{margin-bottom:8pt}.meta{color:#666;font-size:9pt;margin-bottom:24pt}</style></head><body><h1>Pesquisa — PPGCINF/UnB 2027</h1><p class="meta">Exportação de todas as abas de Pesquisa · '+esc(today())+'</p>'+parts.join("")+'</body></html>';
+ const planBody='<h3>Checklist do plano</h3>'+tasks.map(([id,label])=>'<p>'+esc(label)+' — '+(data.checks&&data.checks[id]?"Concluído":"Pendente")+'</p>').join("")+
+  '<h3>Diário de busca bibliográfica</h3>'+(pp.searches||[]).map((x,i)=>record("Busca — "+(i+1),[
+   ["Base / repositório",x.database],["Data",x.date],["Palavras-chave / estratégia",x.query],
+   ["Resultados",x.count],["Selecionados",x.selected],["O que encontrei / como ajuda o projeto",x.notes]
+  ])).join("");
+ blocks.push(section("plan","2. Plano do projeto",planBody));
+ blocks.push(section("works","3. Obras e autoria",(r.works||[]).map((x,i)=>record("Obra — "+(i+1),[
+  ["Quadrinista / autoria",x.creator],["Título",x.title],["Ano",x.year],["Formato",x.format],
+  ["Publicação / circulação",x.circulation],["Link / fonte",x.url],["Notas",x.notes]
+ ])).join("")));
+ blocks.push(section("references","4. Referencial",(r.references||[]).map((x,i)=>record("Referência — "+(i+1),[
+  ["Autoria",x.author],["Título",x.title],["Ano",x.year],["Tipo",x.type],
+  ["Link / DOI",x.url],["Fichamento / notas",x.notes]
+ ])).join("")));
+ blocks.push(section("matrix","5. Matriz de leitura",(r.matrix||[]).map((x,i)=>record("Leitura — "+(i+1),[
+  ["Autor / autoria",x.author],["Título",x.title],["Ano",x.year],["Tipo",x.type],
+  ["Conceitos principais",x.concepts],["Argumento / ideia central",x.argument],
+  ["Abordagem / método",x.method],["Contribuição para meu projeto",x.contribution],
+  ["Críticas, limites e perguntas",x.critique],["Link / DOI",x.url]
+ ])).join("")));
+ blocks.push(section("draft","6. Projeto de mestrado",[
+  field("1. Introdução: contexto, problema, objetivos e justificativa",r.intro),
+  field("2. Revisão da literatura preliminar",r.literature),field("3. Metodologia preliminar",r.methodDraft),
+  field("4. Impacto social",r.impact),field("5. Resultados potenciais",r.results),
+  field("6. Cronograma de 24 meses",r.schedule),field("7. Referências",r.refsDraft)
+ ].join("")));
+ blocks.push(section("ideas","7. Caderno de ideias",(r.ideas||[]).map((x,i)=>record("Ideia — "+(i+1),[
+  ["Assunto",x.title],["Data",x.date],["Registro",x.body]
+ ])).join("")));
+ const chosen=blocks.filter(Boolean);
+ if(!chosen.length){msg("Marque pelo menos uma parte para exportar.");return;}
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>Pesquisa — PPGCINF/UnB</title><style>body{font-family:Arial,sans-serif;color:#222;line-height:1.55;margin:2.5cm}h1{font-size:20pt;margin-bottom:4pt}h2{font-size:15pt;margin:24pt 0 10pt;border-bottom:1px solid #bbb;padding-bottom:4pt}h3{font-size:11pt;margin:15pt 0 4pt}p,li{font-size:10.5pt;white-space:pre-wrap;margin:3pt 0 7pt}section{page-break-inside:auto}article{page-break-inside:avoid;margin:12pt 0}.meta{color:#666;font-size:9pt;margin-bottom:24pt}</style></head><body><h1>Pesquisa — PPGCINF/UnB 2027</h1><p class="meta">Documento editável. Para importar de volta, mantenha os títulos das partes e os rótulos dos campos.</p>'+chosen.join("")+'</body></html>';
  const blob=new Blob(["\ufeff",html],{type:"application/msword;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="pesquisa-completa-ppgcinf-"+today()+".doc";
+ a.href=url;a.download="pesquisa-ppgcinf-"+today()+".doc";
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
- msg("Toda a seção Pesquisa foi exportada em .doc.");
+ msg("Partes selecionadas exportadas em .doc.");
+}
+function normalizeDocLabel(s){return String(s||"").replace(/\s+/g," ").replace(/[：:]\s*$/,"").trim().toLocaleLowerCase("pt-BR");}
+function docElementsFromHtml(source){
+ const parsed=new DOMParser().parseFromString(source,"text/html");
+ return Array.from(parsed.body.querySelectorAll("h1,h2,h3,h4,p,li")).map(el=>{
+  let tag=el.tagName.toLowerCase();
+  if(tag==="p"){
+   const style=(el.getAttribute("class")||"")+" "+(el.getAttribute("style")||"");
+   if(/mso-heading-1|heading\s*1|titulo\s*1/i.test(style))tag="h1";
+   else if(/mso-heading-2|heading\s*2|titulo\s*2/i.test(style))tag="h2";
+   else if(/mso-heading-3|heading\s*3|titulo\s*3/i.test(style))tag="h3";
+  }
+  return {tag,text:(el.innerText||el.textContent||"").trim()};
+ }).filter(x=>x.text);
+}
+async function docxElements(file){
+ const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
+ let eocd=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw new Error("Não consegui localizar a estrutura ZIP do DOCX.");
+ const count=view.getUint16(eocd+10,true),central=view.getUint32(eocd+16,true);
+ let offset=central,entry=null;
+ for(let i=0;i<count;i++){
+  if(view.getUint32(offset,true)!==0x02014b50)break;
+  const method=view.getUint16(offset+10,true),size=view.getUint32(offset+20,true);
+  const nameLen=view.getUint16(offset+28,true),extraLen=view.getUint16(offset+30,true),commentLen=view.getUint16(offset+32,true);
+  const localOffset=view.getUint32(offset+42,true);
+  const name=new TextDecoder().decode(bytes.slice(offset+46,offset+46+nameLen));
+  if(name==="word/document.xml"){entry={method,size,localOffset};break;}
+  offset+=46+nameLen+extraLen+commentLen;
+ }
+ if(!entry)throw new Error("O arquivo DOCX não contém o documento principal do Word.");
+ const p=entry.localOffset,nameLen=view.getUint16(p+26,true),extraLen=view.getUint16(p+28,true);
+ const compressed=bytes.slice(p+30+nameLen+extraLen,p+30+nameLen+extraLen+entry.size);
+ let xml;
+ if(entry.method===0)xml=new TextDecoder().decode(compressed);
+ else if(entry.method===8){
+  if(!("DecompressionStream" in window))throw new Error("Este navegador não oferece suporte à leitura de DOCX. Importe um .doc exportado pelo painel.");
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  xml=await new Response(stream).text();
+ }else throw new Error("O DOCX usa um tipo de compactação não compatível.");
+ const parsed=new DOMParser().parseFromString(xml,"application/xml");
+ if(parsed.querySelector("parsererror"))throw new Error("O conteúdo XML do DOCX está inválido.");
+ return Array.from(parsed.getElementsByTagNameNS("*","p")).map(p=>{
+  const texts=Array.from(p.getElementsByTagNameNS("*","t")).map(t=>t.textContent||"");
+  const style=p.getElementsByTagNameNS("*","pStyle")[0]?.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","val")||"";
+  const n=style.toLowerCase(),tag=/heading1|titulo1/.test(n)?"h1":/heading2|titulo2/.test(n)?"h2":/heading3|titulo3/.test(n)?"h3":"p";
+  return {tag,text:texts.join("").trim()};
+ }).filter(x=>x.text);
+}
+function splitDocRecords(elements,marker,fieldLabels){
+ const records=[];let current=null;const labelMap={};
+ fieldLabels.forEach(([label,key])=>labelMap[normalizeDocLabel(label)]=key);
+ elements.forEach(el=>{
+  if(el.tag==="h3"&&normalizeDocLabel(el.text).startsWith(normalizeDocLabel(marker))){
+   if(current)records.push(current);current={};return;
+  }
+  if(!current)return;
+  const colon=el.text.indexOf(":");
+  if(colon>0){const key=labelMap[normalizeDocLabel(el.text.slice(0,colon))];if(key)current[key]=el.text.slice(colon+1).trim();}
+ });
+ if(current)records.push(current);
+ return records.filter(x=>Object.values(x).some(v=>String(v||"").trim()));
+}
+function fieldsFromDocSection(elements,labels){
+ const map={};labels.forEach(([label,key])=>map[normalizeDocLabel(label)]=key);
+ const out={};let active=null,parts=[];
+ const flush=()=>{if(active&&parts.join("\n").trim())out[active]=parts.join("\n").trim();};
+ elements.forEach(el=>{
+  if(el.tag==="h3"){flush();active=map[normalizeDocLabel(el.text)]||null;parts=[];}
+  else if(active&&el.tag!=="h2"&&el.tag!=="h1")parts.push(el.text);
+ });
+ flush();return out;
+}
+async function importResearchDocument(file){
+ const name=file.name.toLowerCase();let elements;
+ if(name.endsWith(".docx"))elements=await docxElements(file);
+ else{
+  const raw=await file.text();
+  if(!/^\s*(?:<!doctype html|<html|<\?xml)/i.test(raw))throw new Error("Este .doc está no formato binário antigo. Abra no Word e salve como .docx para importar.");
+  elements=docElementsFromHtml(raw);
+ }
+ const sections={},sectionNames=[
+  ["theme","1. Tema e pergunta"],["plan","2. Plano do projeto"],["works","3. Obras e autoria"],
+  ["references","4. Referencial"],["matrix","5. Matriz de leitura"],["draft","6. Projeto de mestrado"],["ideas","7. Caderno de ideias"]
+ ];
+ let active=null;
+ elements.forEach(el=>{
+  const match=sectionNames.find(([id,label])=>normalizeDocLabel(el.text)===normalizeDocLabel(label));
+  if(match){active=match[0];sections[active]=[];return;}
+  if(active)sections[active].push(el);
+ });
+ const selected=getResearchExportSelection(),parsed={fields:{},lists:{}};
+ const themeLabels=[
+  ["Título provisório","title"],["Pergunta de pesquisa","question"],["Objetivo geral","objective"],
+  ["Objetivos específicos","specific"],["Justificativa e relevância","justification"],
+  ["Delimitação do objeto e corpus","delimitation"],["Metodologia em hipótese","method"],
+  ["Linha de pesquisa em avaliação","line"],["Diretrizes em avaliação","directions"],["Relação com o TCC","tcc"]
+ ];
+ const draftLabels=[
+  ["1. Introdução: contexto, problema, objetivos e justificativa","intro"],
+  ["2. Revisão da literatura preliminar","literature"],["3. Metodologia preliminar","methodDraft"],
+  ["4. Impacto social","impact"],["5. Resultados potenciais","results"],
+  ["6. Cronograma de 24 meses","schedule"],["7. Referências","refsDraft"]
+ ];
+ if(selected.theme)parsed.fields.theme=fieldsFromDocSection(sections.theme||[],themeLabels);
+ if(selected.draft)parsed.fields.draft=fieldsFromDocSection(sections.draft||[],draftLabels);
+ const specs=[
+  ["works","Obra",[["Quadrinista / autoria","creator"],["Título","title"],["Ano","year"],["Formato","format"],["Publicação / circulação","circulation"],["Link / fonte","url"],["Notas","notes"]]],
+  ["references","Referência",[["Autoria","author"],["Título","title"],["Ano","year"],["Tipo","type"],["Link / DOI","url"],["Fichamento / notas","notes"]]],
+  ["matrix","Leitura",[["Autor / autoria","author"],["Título","title"],["Ano","year"],["Tipo","type"],["Conceitos principais","concepts"],["Argumento / ideia central","argument"],["Abordagem / método","method"],["Contribuição para meu projeto","contribution"],["Críticas, limites e perguntas","critique"],["Link / DOI","url"]]],
+  ["ideas","Ideia",[["Assunto","title"],["Data","date"],["Registro","body"]]],
+  ["plan","Busca",[["Base / repositório","database"],["Data","date"],["Palavras-chave / estratégia","query"],["Resultados","count"],["Selecionados","selected"],["O que encontrei / como ajuda o projeto","notes"]]]
+ ];
+ specs.forEach(([id,marker,labels])=>{if(selected[id]){const rows=splitDocRecords(sections[id]||[],marker,labels);if(rows.length)parsed.lists[id]=rows;}});
+ if(selected.plan){
+  const tasks=[["22/12–04/01 · Reconhecer o tema","pp1"],["05/01–18/01 · Mapear pesquisas existentes","pp2"],["19/01–01/02 · Delimitar objeto e lacuna","pp3"],["02/02–15/02 · Construir teoria e método","pp4"],["16/02–22/02 · Escrever primeira versão","pp5"],["23/02–01/03 · Revisar","pp6"],["02/03–04/03 · Finalizar","pp7"]];
+  tasks.forEach(([label,id])=>{const line=(sections.plan||[]).find(x=>x.text.startsWith(label));if(line){parsed.fields.plan=parsed.fields.plan||{};parsed.fields.plan[id]=/conclu[ií]do/i.test(line.text);}});
+ }
+ const counts=[];
+ Object.entries(parsed.fields).forEach(([id,v])=>{if(Object.keys(v).length)counts.push(id+": "+Object.keys(v).length+" campo(s)");});
+ Object.entries(parsed.lists).forEach(([id,rows])=>counts.push(id+": "+rows.length+" registro(s)"));
+ if(!counts.length)throw new Error("Não encontrei conteúdo reconhecível. Mantenha os títulos das partes e os rótulos dos campos.");
+ if(!confirm("Importar alterações encontradas?\n\n"+counts.join("\n")+"\n\nSomente as partes marcadas e reconhecidas serão atualizadas. Listas reconhecidas substituirão os registros existentes daquela parte."))return;
+ if(parsed.fields.theme)Object.assign(data.research,parsed.fields.theme);
+ if(parsed.fields.draft)Object.assign(data.research,parsed.fields.draft);
+ if(parsed.fields.plan){data.checks=data.checks||{};Object.entries(parsed.fields.plan).forEach(([id,val])=>data.checks[id]=val);}
+ Object.entries(parsed.lists).forEach(([id,rows])=>{
+  if(id==="plan"){data.projectPlan=data.projectPlan||{searches:[]};data.projectPlan.searches=rows;}
+  else data.research[id]=rows;
+ });
+ await save();view="research";const order=["theme","plan","works","references","matrix","draft","ideas"],first=order.find(id=>selected[id]);
+ rTab=({references:"refs"}[first]||first||"theme");research();msg("Documento importado e alterações salvas.");
 }
 function projectPlanPage(){return '<div class="grid g2"><section class="card"><h2>Roteiro até a inscrição</h2><p class="small">Metas pessoais sugeridas; não são prazos oficiais.</p>'+checks([["pp1","22/12–04/01 · Reconhecer o tema","Anotar conhecimentos prévios, dúvidas e palavras-chave."],["pp2","05/01–18/01 · Mapear pesquisas existentes","Pesquisar artigos, dissertações, teses e trabalhos relacionados."],["pp3","19/01–01/02 · Delimitar objeto e lacuna","Definir recorte, corpus inicial, problema e justificativa."],["pp4","02/02–15/02 · Construir teoria e método","Selecionar autores, conceitos, fontes e procedimentos."],["pp5","16/02–22/02 · Escrever primeira versão","Rascunhar introdução, revisão, metodologia, impacto e cronograma."],["pp6","23/02–01/03 · Revisar","Conferir linha, viabilidade em 24 meses e critérios."],["pp7","02/03–04/03 · Finalizar","Revisar referências, anonimização, PDF e documentos do SIGAA."]])+'</section><section class="card"><h2>Onde pesquisar</h2><div class="listcard"><b>BRAPCI</b><p>Artigos de Biblioteconomia e Ciência da Informação. <a href="https://brapci.inf.br/" target="_blank">Acessar</a></p></div><div class="listcard"><b>Oasisbr</b><p>Produção científica em acesso aberto. <a href="https://oasisbr.ibict.br/" target="_blank">Acessar</a></p></div><div class="listcard"><b>BDTD / IBICT</b><p>Dissertações e teses. <a href="https://bdtd.ibict.br/" target="_blank">Acessar</a></p></div><div class="listcard"><b>Catálogo CAPES</b><p>Pesquisas de pós-graduação. <a href="https://catalogodeteses.capes.gov.br/" target="_blank">Acessar</a></p></div><div class="listcard"><b>Google Acadêmico e SciELO</b><p><a href="https://scholar.google.com.br/" target="_blank">Google Acadêmico</a> · <a href="https://www.scielo.br/" target="_blank">SciELO</a></p></div><div class="info rose"><b>Descritores iniciais:</b> quadrinhos brasileiros; histórias em quadrinhos; pessoas trans; transgeneridade; representação; autoria; produção cultural; circulação; recepção; Ciência da Informação.</div></section></div><section class="card mt"><h2>Diário de busca bibliográfica</h2><form id="searchLogForm" class="mt"><div class="formgrid"><div class="field"><label>Base / repositório</label><input name="database" required placeholder="BRAPCI, BDTD..."></div><div class="field"><label>Data</label><input name="date" type="date" value="'+today()+'"></div></div><div class="field"><label>Palavras-chave / estratégia</label><input name="query" required placeholder="quadrinhos AND transgeneridade"></div><div class="formgrid"><div class="field"><label>Resultados</label><input name="count" type="number" min="0"></div><div class="field"><label>Selecionados</label><input name="selected" type="number" min="0"></div></div><div class="field"><label>O que encontrei / como ajuda o projeto?</label><textarea name="notes"></textarea></div><button class="primary">Registrar busca</button></form>'+(data.projectPlan.searches.map((x,n)=>'<div class="listcard"><b>'+esc(x.database)+' · '+esc(x.date||"")+'</b><button class="btn-small" data-del-search="'+n+'">Excluir</button><p>'+esc(x.query)+' · '+esc(x.count||0)+' resultados · '+esc(x.selected||0)+' selecionados</p><p>'+esc(x.notes||"")+'</p></div>').join(""))+'</section>'}
 function renderResearchMatrix(){
@@ -286,7 +458,7 @@ function renderResearchMatrix(){
  h+=items.length?items.map((x,i)=>'<article class="listcard"><div class="buttonrow" style="justify-content:space-between"><b>'+esc(x.author)+' ('+esc(x.year||"s.d.")+')</b><button class="btn-small" data-del-matrix="'+i+'">Excluir</button></div><p><strong>'+esc(x.title)+'</strong> · '+esc(x.type||"")+'</p><p><b>Conceitos:</b> '+esc(x.concepts||"—")+'</p><p><b>Argumento:</b> '+esc(x.argument||"—")+'</p><p><b>Método:</b> '+esc(x.method||"—")+'</p><p><b>Contribuição:</b> '+esc(x.contribution||"—")+'</p><p><b>Críticas:</b> '+esc(x.critique||"—")+'</p>'+(x.url?'<p><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Abrir fonte</a></p>':'')+'</article>').join(""):'<div class="empty">Sua matriz ficará organizada aqui conforme você registrar as leituras.</div>';
  h+='</section></div>';return h;
 }
-function research(){let items=[["theme","Tema e pergunta"],["plan","Plano do projeto"],["works","Obras e autoria"],["refs","Referencial"],["matrix","Matriz de leitura"],["draft","Projeto"],["ideas","Caderno de ideias"]],h=tabs(items,rTab,"research-tab");h+='<section class="card research-export-toolbar"><div class="cardhead"><div><h2>Exportar pesquisa</h2><p class="small">Reúne tema, plano, obras, referências, matriz, projeto e caderno de ideias em um único documento editável no Word.</p></div><button type="button" class="primary" id="exportResearchDoc">Baixar toda a Pesquisa (.doc)</button></div></section>';
+function research(){let items=[["theme","Tema e pergunta"],["plan","Plano do projeto"],["works","Obras e autoria"],["refs","Referencial"],["matrix","Matriz de leitura"],["draft","Projeto"],["ideas","Caderno de ideias"]],h=tabs(items,rTab,"research-tab");h+=researchExportToolbar();
 if(rTab==="theme")h+='<div class="card"><div class="cardhead"><div><h2>Formulação provisória</h2><p class="small">Hipótese de trabalho, não título definitivo.</p></div></div><div class="field mt"><label>Título provisório</label><textarea class="large" data-field="research.title" placeholder="Representações da transgeneridade em quadrinhos brasileiros de autoria trans: produção, circulação e recepção.">'+esc(data.research.title)+'</textarea></div>'+field("Pergunta de pesquisa","research.question",data.research.question,"Como se articulam produção, circulação e recepção...?")+field("Objetivo geral","research.objective",data.research.objective,"O que a pesquisa pretende compreender?")+field("Objetivos específicos","research.specific",data.research.specific,"Liste objetivos provisórios...",true)+field("Justificativa e relevância","research.justification",data.research.justification,"Por que a questão importa para a Ciência da Informação?")+field("Delimitação do objeto e corpus","research.delimitation",data.research.delimitation,"Período, obras, autoria, plataformas, formato...")+field("Metodologia em hipótese","research.method",data.research.method,"Possíveis técnicas, critérios de seleção, procedimentos...")+ '<div class="info rose">Produção, circulação e recepção podem virar três pesquisas diferentes. Precisaremos delimitar corpus, escala e métodos para caber em 24 meses.</div></div><div class="grid g2 mt"><section class="card"><h2>Linhas de pesquisa do PPGCINF</h2><div class="field mt"><label>Linha em avaliação</label><select data-field="research.line"><option value="">Ainda em análise</option><option value="Linha 1" '+(data.research.line==="Linha 1"?"selected":"")+'>Linha 1 · Produção, socialização e usos</option><option value="Linha 2" '+(data.research.line==="Linha 2"?"selected":"")+'>Linha 2 · Gestão, tecnologias e organização</option></select></div><div class="field"><label>Até duas diretrizes em avaliação</label><input data-field="research.directions" value="'+esc(data.research.directions||"")+'"></div><div class="info green">Encaixe preliminar: Linha 1. A Diretriz 4 merece análise, mas a aderência deve ser argumentada.</div></section><section class="card"><h2>Ponto de partida: seu TCC</h2><p class="small">Representações LGBTQIAPN+ em histórias em quadrinhos brasileiras (UFRN, 2023), com estudo de caso de <em>Arlindo</em>.</p>'+field("O que quero aproveitar ou transformar","research.tcc",data.research.tcc,"Conceitos, referências, metodologia, limites a superar...")+'</section></div><div class="card mt"><h2>Ementas e diretrizes do edital</h2>'+LINES.map(l=>'<div class="linecard"><h3>'+l.title+'</h3><p>'+l.desc+'</p><div class="directives">'+l.dirs.map(d=>'<div class="directive"><b>'+d[0]+'</b><small>'+d[1]+'</small></div>').join("")+'</div></div>').join("")+'</div>';
 if(rTab==="matrix")h+=renderResearchMatrix();
 if(rTab==="works")h+='<div class="grid g2"><section class="card"><h2>Mapear quadrinistas e obras</h2><p class="small">Use autodeclaração pública ou confirmação da própria pessoa; não infira identidade de gênero.</p><form id="workForm" class="mt"><div class="field"><label>Quadrinista / autoria</label><input name="creator" required></div><div class="field"><label>Obra</label><input name="title" required></div><div class="formgrid"><div class="field"><label>Ano</label><input name="year"></div><div class="field"><label>Formato</label><select name="format"><option>Impresso</option><option>Webcomic / digital</option><option>Independente</option><option>Antologia</option><option>Outro</option></select></div></div><div class="field"><label>Publicação / circulação</label><input name="circulation"></div><div class="field"><label>Link / fonte</label><input name="url"></div><div class="field"><label>Notas</label><textarea name="notes"></textarea></div><button class="primary">Adicionar obra</button></form></section><section class="card"><h2>Obras mapeadas</h2>'+(data.research.works.length?data.research.works.map((w,i)=>'<div class="listcard"><div class="buttonrow" style="justify-content:space-between"><b>'+esc(w.title)+' · '+esc(w.creator)+'</b><button class="btn-small" data-del-work="'+i+'">Excluir</button></div><p>'+esc([w.year,w.format,w.circulation].filter(Boolean).join(" · "))+'</p><p>'+esc(w.notes||"")+'</p>'+(w.url?'<p><a href="'+esc(w.url)+'" target="_blank">Fonte</a></p>':'')+'</div>').join(""):'<div class="empty">Adicione as obras encontradas.</div>')+'</section></div>';
@@ -376,7 +548,7 @@ $$("[data-del-matrix]").forEach(b=>b.addEventListener("click",async()=>{data.res
 $$("[data-del-search]").forEach(b=>b.addEventListener("click",async()=>{data.projectPlan.searches.splice(+b.dataset.delSearch,1);await save();research()}));
 $$("[data-del-work]").forEach(b=>b.addEventListener("click",async()=>{data.research.works.splice(+b.dataset.delWork,1);await save();research()}));
 $$("[data-del-ref]").forEach(b=>b.addEventListener("click",async()=>{data.research.references.splice(+b.dataset.delRef,1);await save();research()}));
-$$("[data-del-idea]").forEach(b=>b.addEventListener("click",async()=>{data.research.ideas.splice(+b.dataset.delIdea,1);await save();research()}));
+
 $$("[data-del-practice]").forEach(b=>b.addEventListener("click",async()=>{data.prep.practices.splice(+b.dataset.delPractice,1);await save();prep()}));
 $("#fileInput")?.addEventListener("change",async e=>{await addFiles(e.target.files,$("#fileArea").value);e.target.value="";selection()});
 $$("[data-open-file]").forEach(b=>b.addEventListener("click",()=>downloadFile(b.dataset.openFile)));
@@ -390,6 +562,21 @@ function bindGlobal(){
   setSaveIndicator("Alterações pendentes","pending");
   clearTimeout(field._saveTimer);
   field._saveTimer=setTimeout(()=>save().catch(()=>msg("Falha ao salvar no navegador.")),350);
+ });
+ root?.addEventListener("change",async e=>{
+  const exp=e.target.closest("input[data-research-export]");
+  if(!exp)return;
+  data.research.exportSelection=data.research.exportSelection||{};
+  data.research.exportSelection[exp.dataset.researchExport]=exp.checked;
+  try{await save();}catch(err){msg("Não foi possível salvar as opções de exportação.");}
+ });
+ root?.addEventListener("change",async e=>{
+  const fileInput=e.target.closest("#researchImportInput");
+  if(!fileInput)return;
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  try{await importResearchDocument(file);}
+  catch(err){console.error("Falha ao importar documento de Pesquisa:",err);alert("Não foi possível importar o documento. "+(err&&err.message?err.message:"Verifique o formato do arquivo."));}
+  finally{fileInput.value="";}
  });
  root?.addEventListener("change",async e=>{
   const field=e.target.closest("[data-field]");if(!field)return;
@@ -413,6 +600,8 @@ function bindGlobal(){
  $("#mainNav")?.addEventListener("click",async e=>{const b=e.target.closest("button[data-view]");if(!b)return;e.preventDefault();await save();view=b.dataset.view;render();});
  $("#viewRoot")?.addEventListener("change",e=>{const check=e.target.closest("input[data-edital-ack]");if(!check||!check.checked)return;localStorage.setItem("ppgcinf.edital.seen.v1",check.dataset.editalAck);updateEditalMonitorBanner();});
  $("#viewRoot")?.addEventListener("click",async e=>{
+  const ideaDelete=e.target.closest("button[data-del-idea]");
+  if(ideaDelete){e.preventDefault();const n=Number(ideaDelete.dataset.delIdea);if(Number.isInteger(n)&&n>=0&&n<(data.research.ideas||[]).length){data.research.ideas.splice(n,1);await save();view="research";rTab="ideas";research();msg("Ideia excluída.");}return;}
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="exportResearchDoc"){await save();exportResearchDoc();return;}
   if(b.dataset.monitorRefresh){loadEditalMonitor();return;}
