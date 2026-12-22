@@ -63,7 +63,6 @@ function restoreTimerState(){
 }
 function msg(t){let e=$("#toast");if(!e)return;e.textContent=t;e.classList.add("show");clearTimeout(e._x);e._x=setTimeout(()=>e.classList.remove("show"),2400)}
 function encode(buf){let b=new Uint8Array(buf),s="";for(let x of b)s+=String.fromCharCode(x);return btoa(s)}function decode(s){let b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-async function derive(p,s){let m=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:s,iterations:310000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 async function enc(s){let iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(s));return {iv:encode(iv),cipher:encode(cipher)}}
 async function dec(x){return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:decode(x.iv)},key,decode(x.cipher)))}
 function vault(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
