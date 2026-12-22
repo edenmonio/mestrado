@@ -528,7 +528,7 @@ function notebookPage(){
  const notes=data.prep.notebook||[],active=data.prep.notebookActive||"",idx=notes.findIndex(x=>x.id===active),isNew=idx<0;
  let h='<section class="card notebook-card"><div class="cardhead"><div><h2>Caderno de preparação</h2><p class="small">Um espaço livre para organizar suas ideias, escrever sobre os temas, relacionar autores e registrar o que quiser. Cada anotação fica guardada em uma aba própria.</p></div></div><div class="notebook-tabs">';
  h+='<button type="button" class="notebook-tab '+(isNew?'active':'')+'" data-prep-note-new>+ Nova anotação</button>';
- h+=notes.map((n,i)=>'<button type="button" class="notebook-tab '+(n.id===active?'active':'')+'" data-prep-note-select="'+esc(n.id)+'">'+esc(n.title||('Anotação '+(i+1)))+'</button>').join("");
+ h+=notes.map((n,i)=>'<button type="button" class="notebook-tab notebook-bubble '+(n.id===active?'active':'')+'" data-prep-note-select="'+esc(n.id)+'"><span class="note-bubble-check">✓</span><span class="note-bubble-title">'+esc(n.title||('Anotação '+(i+1)))+'</span></button>').join("");
  h+='</div>';
  if(isNew){
   const draft=data.prep.notebookDraft||{title:"",body:""};
