@@ -608,3 +608,27 @@ header.topbar{
   #appShell .top-actions > .file-btn{display:none !important}
   #appShell #viewRoot .card{padding:16px}
 }
+
+
+/* PADRÃO TIPOGRÁFICO GLOBAL — mesma família de fonte em todas as abas */
+:root{
+  --font-ui:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+html,body{
+  font-family:var(--font-ui);
+}
+body{
+  font-size:15px;
+  line-height:1.5;
+}
+#appShell, #appShell *,
+#authRoot, #authRoot *{
+  font-family:inherit;
+}
+#appShell button, #appShell input, #appShell select, #appShell textarea,
+#authRoot button, #authRoot input, #authRoot select, #authRoot textarea{
+  font-family:var(--font-ui);
+}
+#appShell .brand-mark, #authRoot .vault-logo{
+  font-family:Georgia,serif;
+}
