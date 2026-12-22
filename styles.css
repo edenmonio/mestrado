@@ -1297,3 +1297,40 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
     grid-template-columns:1fr;
   }
 }
+
+
+/* Filtro de exportação da Pesquisa: compacto sem reduzir os demais cartões */
+#appShell #viewRoot .research-export-checks{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:14px;
+  row-gap:2px;
+  margin-top:5px;
+}
+#appShell #viewRoot .research-export-checks .check{
+  padding:4px 0;
+  gap:7px;
+  border-bottom:0;
+  font-size:11px;
+  line-height:1.35;
+}
+#appShell #viewRoot .research-export-checks .check strong{
+  font-size:11px;
+  line-height:1.35;
+  font-weight:650;
+}
+#appShell #viewRoot .research-export-checks .check input{
+  width:14px;
+  height:14px;
+  flex:0 0 14px;
+  margin-top:1px;
+}
+@media(max-width:800px){
+  #appShell #viewRoot .research-export-checks{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:500px){
+  #appShell #viewRoot .research-export-checks{
+    grid-template-columns:1fr;
+  }
+}
