@@ -1,0 +1,36 @@
+name: Monitorar edital PPGCINF 2027/2
+
+on:
+  schedule:
+    - cron: "0 11,23 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/monitorar_edital.py"
+      - ".github/workflows/monitoramento-edital.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  monitorar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Conferir fontes oficiais
+        run: python scripts/monitorar_edital.py
+      - name: Salvar estado do monitoramento
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add monitoramento.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualizar monitoramento do edital PPGCINF"
+            git push
+          fi
