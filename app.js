@@ -594,7 +594,7 @@ function notebookPage(){
   }
   if(notes.length)h+='<p class="small notebook-count">'+notes.length+' fichamento(s) salvo(s) neste navegador.</p>';
  }else{
-  h+=notebookFreePage();
+  return notebookFreePage();
  }
  h+='</section>';
  return h;
