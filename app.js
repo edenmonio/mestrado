@@ -763,27 +763,24 @@ function bindGlobal(){
    e.preventDefault();
    const title=$("#prepFichaTitle")?.value.trim()||"",reference=$("#prepFichaReference")?.value.trim()||"",body=$("#prepFichaBody")?.value.trim()||"";
    if(!title){msg("Dê um nome ao fichamento antes de salvar.");return;}
-   data.prep.fichamentos=data.prep.fichamentos||[];
-   data.prep.fichamentos.push({id:"ficha-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title,reference,body,updatedAt:new Date().toISOString()});
+   addCadernoEntry("fichamentos",title,body,{tag:"Fichamento",reference,origin:"Fichamentos"});
    data.prep.fichamentosDraft={title:"",reference:"",body:""};data.prep.fichamentosActive="";
-   await save();refreshCurrentPage();msg("Fichamento salvo. Um novo espaço está pronto.");return;
+   await save();refreshCurrentPage();msg("Fichamento arquivado no Caderno.");return;
   }
   if(e.target.id==="prepOralNoteForm"){
    e.preventDefault();const title=$("#prepOralNoteTitle")?.value.trim()||"",body=$("#prepOralNoteBody")?.value.trim()||"";
    if(!title){msg("Dê um assunto ao tópico antes de salvar.");return;}
-   data.prep.oralNotes=Array.isArray(data.prep.oralNotes)?data.prep.oralNotes:[];
-   const note={id:"oral-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title,body,updatedAt:new Date().toISOString()};
-   data.prep.oralNotes.push(note);data.prep.oralNotesActive=note.id;data.prep.oralNotesDraft={title:"",body:""};
-   await save();refreshCurrentPage();msg("Tópico salvo e disponível no Caderno.");return;
+   addCadernoEntry("oral",title,body,{tag:"Prova oral",origin:"Prova oral"});
+   data.prep.oralNotesDraft={title:"",body:""};
+   await save();refreshCurrentPage();msg("Anotações arquivadas no Caderno.");return;
   }
   if(e.target.id==="prepNoteForm"){
    e.preventDefault();
    const title=$("#prepNoteTitle")?.value.trim()||"",body=$("#prepNoteBody")?.value.trim()||"";
    if(!title&&!body){msg("Escreva algo antes de salvar.");return;}
-   data.prep.notebook=data.prep.notebook||[];
-   data.prep.notebook.push({id:"note-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title:title||("Anotação "+(data.prep.notebook.length+1)),body,updatedAt:new Date().toISOString()});
+   addCadernoEntry("free",title||("Anotação "+((data.prep.cadernoEntries||[]).filter(n=>n.section==="free").length+1)),body,{tag:"Anotação livre",origin:"Anotações livres"});
    data.prep.notebookDraft={title:"",body:""};data.prep.notebookActive="";
-   await save();refreshCurrentPage();msg("Anotação salva. A aba de uma nova anotação está pronta.");return;
+   await save();refreshCurrentPage();msg("Anotação arquivada no Caderno.");return;
   }
 
   const f=e.target;
@@ -805,6 +802,29 @@ function bindGlobal(){
   const ideaDelete=e.target.closest("button[data-del-idea]");
   if(ideaDelete){e.preventDefault();const n=Number(ideaDelete.dataset.delIdea);if(Number.isInteger(n)&&n>=0&&n<(data.research.ideas||[]).length){data.research.ideas.splice(n,1);await save();refreshCurrentPage();msg("Ideia excluída.");}return;}
   const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.archiveTheme!==undefined){
+   const index=Number(b.dataset.archiveTheme),body=String((data.prep.themeDrafts||{})[index]||"").trim();
+   if(!body){msg("Escreva o conteúdo antes de salvar.");return;}
+   const names=["Informação como objeto de estudo da Ciência da Informação","Ciência da Informação: perspectivas epistemológicas e dimensões sociais","Interdisciplinaridade na Ciência da Informação"];
+   addCadernoEntry("written",names[index]||("Tema "+(index+1)),body,{tag:"Tema "+(index+1),origin:"Prova escrita"});
+   data.prep.themeDrafts[index]="";await save();refreshCurrentPage();msg("Texto arquivado no Caderno · Tema "+(index+1)+".");return;
+  }
+  if(b.hasAttribute("data-archive-written-general")){
+   const body=String(data.prep.writtenDraft||"").trim();if(!body){msg("Escreva o conteúdo antes de salvar.");return;}
+   addCadernoEntry("written","Anotações gerais da prova escrita",body,{tag:"Anotações gerais",origin:"Prova escrita"});
+   data.prep.writtenDraft="";await save();refreshCurrentPage();msg("Anotações arquivadas no Caderno.");return;
+  }
+  if(b.dataset.archiveReading!==undefined){
+   const index=Number(b.dataset.archiveReading),row=data.prep.readings[index],body=String(row&&row.notesDraft||"").trim();
+   if(!row||!body){msg("Escreva as anotações antes de salvar.");return;}
+   addCadernoEntry("reading",row.title||"Leitura",body,{tag:"Leitura",subtitle:[row.date,row.start&&row.end?"páginas "+row.start+"–"+row.end:""].filter(Boolean).join(" · "),origin:"Plano de leitura"});
+   row.notesDraft="";await save();refreshCurrentPage();msg("Anotações arquivadas no Caderno.");return;
+  }
+  if(b.dataset.archiveDelete){
+   if(!confirm("Excluir este registro do Caderno?"))return;
+   data.prep.cadernoEntries=(data.prep.cadernoEntries||[]).filter(x=>x.id!==b.dataset.archiveDelete);
+   await save();refreshCurrentPage();msg("Registro excluído do Caderno.");return;
+  }
   if(b.dataset.openLibrary){e.preventDefault();view="prep";pTab="notebook";prepNotebookSection=b.dataset.openLibrary;if(b.dataset.notebookTheme!==undefined)prepThemeActive=b.dataset.notebookTheme;render();return;}
   if(b.dataset.go){e.preventDefault();view=b.dataset.go;if(b.dataset.sub){if(view==="selection")sTab=b.dataset.sub;if(view==="prep")pTab=b.dataset.sub;}if(b.dataset.notebookSection)prepNotebookSection=b.dataset.notebookSection;if(b.dataset.notebookTheme!==undefined)prepThemeActive=b.dataset.notebookTheme;render();return;}
   if(b.id==="exportResearchDoc"){await save();exportResearchDoc();return;}
