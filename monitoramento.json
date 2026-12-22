@@ -1,14 +1,27 @@
 {
   "version": 1,
-  "lastCheckedAt": null,
-  "checkStatus": "waiting",
+  "lastCheckedAt": "2026-12-22T11:25:48+00:00",
+  "checkStatus": "ok",
   "lastError": null,
-  "baselineEstablishedAt": null,
-  "signature": null,
-  "documentSha256": "",
+  "baselineEstablishedAt": "2026-12-22T11:25:48+00:00",
+  "signature": "ef9a441343097934a7a923defe7d9e919b6843349a02de9e5bf655c8d82c55b4",
+  "documentSha256": "8df72ca0fdb6028789b1878417a630d75f12217b95e133be3f23e51e17025c56",
   "documentUrl": "https://ppgcinf.fci.unb.br/pt/component/k2/item/download/1562_6a48ebbcfa16eb6e27911ef22e0cb113",
   "detailUrl": "https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2",
   "listingUrl": "https://ppgcinf.fci.unb.br/pt/component/k2/itemlist/category/31-vigente",
-  "relevantEntries": [],
+  "relevantEntries": [
+    {
+      "text": "Edital de Seleção de Aluno Regular Mestrado e Doutorado 2027/2.",
+      "url": "https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2"
+    },
+    {
+      "text": "Leia mais ...",
+      "url": "https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2"
+    },
+    {
+      "text": "Mestrado | Doutorado",
+      "url": "https://ppgcinf.fci.unb.br/pt/processo-seletivo/alunos-regulares"
+    }
+  ],
   "latestChange": null
 }
