@@ -180,7 +180,7 @@ function monitorDate(value){
 function updateEditalMonitorBanner(){
  const box=$("#editalMonitorBanner");if(!box)return;
  if(!editalMonitor||editalMonitor.checkStatus==="waiting"){
-  box.innerHTML='<section class="monitor-status monitor-waiting"><div><b>Monitoramento do edital configurado</b><p>A primeira conferência automática está pendente. O painel consulta as fontes oficiais quatro vezes ao dia: aproximadamente às 2h, 8h, 14h e 20h (horário de Brasília).</p></div><a href="https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2" target="_blank" rel="noopener">Abrir edital oficial</a></section>';return;
+  box.innerHTML='<section class="monitor-status monitor-waiting"><div><b>Monitoramento do edital configurado</b><p>A primeira conferência automática está pendente. O painel consulta as fontes oficiais uma vez por dia, aproximadamente às 8h (horário de Brasília).</p></div><a href="https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2" target="_blank" rel="noopener">Abrir edital oficial</a></section>';return;
  }
  const change=editalMonitor.latestChange||null;
  const seen=change&&localStorage.getItem("ppgcinf.edital.seen.v1")===change.id;
@@ -191,7 +191,7 @@ function updateEditalMonitorBanner(){
  if(editalMonitor.checkStatus==="error"){
   box.innerHTML='<section class="monitor-status monitor-error"><div><b>Não foi possível conferir o edital automaticamente.</b><p>Última tentativa: '+monitorDate(editalMonitor.lastCheckedAt)+'. '+esc(editalMonitor.lastError||"Erro de conexão")+'</p></div><button type="button" data-monitor-refresh>Verificar novamente</button></section>';return;
  }
- box.innerHTML='<section class="monitor-status monitor-ok"><div><b>Monitoramento automático ativo</b><p>Última conferência: '+monitorDate(editalMonitor.lastCheckedAt)+'. Verificações automáticas às 2h, 8h, 14h e 20h (horário de Brasília); esta página atualiza o aviso a cada 10 minutos. Nenhuma alteração nova pendente de leitura.</p></div><a href="https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2" target="_blank" rel="noopener">Consultar edital oficial</a></section>';
+ box.innerHTML='<section class="monitor-status monitor-ok"><div><b>Monitoramento automático ativo</b><p>Última conferência: '+monitorDate(editalMonitor.lastCheckedAt)+'. Verificação automática uma vez ao dia, aproximadamente às 8h (horário de Brasília). Enquanto esta página estiver aberta, o aviso de novas detecções é atualizado a cada 10 minutos. Nenhuma alteração nova pendente de leitura.</p></div><a href="https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2" target="_blank" rel="noopener">Consultar edital oficial</a></section>';
 }
 async function loadEditalMonitor(){
  try{
