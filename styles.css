@@ -914,3 +914,147 @@ body{
   #appShell #viewRoot .home-milestone-title-row{flex-wrap:wrap;gap:5px}
   #appShell #viewRoot .home-milestone-title-row .status{max-width:none}
 }
+
+
+/* Página inicial: destaques verdes no lugar do acento rosa dos indicadores */
+#appShell #viewRoot > .metrics > .card > .eyebrow{
+  color:var(--green);
+}
+#appShell #viewRoot > .metrics > .card .bar{
+  background:#eaf3f0;
+}
+#appShell #viewRoot > .metrics > .card .bar span{
+  background:var(--green);
+}
+
+/* Planejamento: família tipográfica e escala alinhadas ao IFG */
+#appShell #viewRoot:has(.planning-subnav),
+#appShell #viewRoot:has(.planning-subnav) *{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+}
+#appShell #viewRoot:has(.planning-subnav){
+  font-size:16px;
+  line-height:1.55;
+}
+#appShell #viewRoot:has(.planning-subnav) .planning-subnav button{
+  font-size:13px !important;
+  font-weight:700;
+  line-height:1.3;
+  padding:10px 14px;
+}
+#appShell #viewRoot:has(.planning-subnav) .planning-page-intro .eyebrow{
+  font-size:11px;
+  line-height:1.4;
+}
+#appShell #viewRoot:has(.planning-subnav) .planning-page-intro h2,
+#appShell #viewRoot:has(.planning-subnav) .card h2{
+  font-size:18px;
+  line-height:1.35;
+}
+#appShell #viewRoot:has(.planning-subnav) .planning-page-intro .small,
+#appShell #viewRoot:has(.planning-subnav) .cardhead .small,
+#appShell #viewRoot:has(.planning-subnav) .agenda-group .small{
+  font-size:12px;
+  line-height:1.55;
+}
+#appShell #viewRoot:has(.planning-subnav) .field label{
+  font-size:13px;
+  line-height:1.4;
+}
+#appShell #viewRoot:has(.planning-subnav) .field input,
+#appShell #viewRoot:has(.planning-subnav) .field select,
+#appShell #viewRoot:has(.planning-subnav) .field textarea{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:14px;
+  line-height:1.5;
+  padding:11px 12px;
+}
+#appShell #viewRoot:has(.planning-subnav) .primary,
+#appShell #viewRoot:has(.planning-subnav) .secondary,
+#appShell #viewRoot:has(.planning-subnav) .btn-small{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:13px;
+  line-height:1.2;
+  padding:10px 13px;
+}
+#appShell #viewRoot:has(.planning-subnav) .pill,
+#appShell #viewRoot:has(.planning-subnav) .status{
+  font-size:11px;
+  line-height:1.3;
+}
+#appShell #viewRoot:has(.planning-subnav) .agenda-item-date{
+  font-size:12px;
+  line-height:1.4;
+}
+#appShell #viewRoot:has(.planning-subnav) .agenda-item-date small{
+  font-size:11px;
+  line-height:1.4;
+}
+#appShell #viewRoot:has(.planning-subnav) .agenda-item-body strong{
+  font-size:14px;
+  line-height:1.45;
+}
+#appShell #viewRoot:has(.planning-subnav) .agenda-item-body p{
+  font-size:12px;
+  line-height:1.55;
+}
+#appShell #viewRoot:has(.planning-subnav) .agenda-group h3{
+  font-size:14px;
+  line-height:1.4;
+}
+#appShell #viewRoot:has(.planning-subnav) .agenda-group .eyebrow{
+  font-size:11px;
+  line-height:1.4;
+}
+#appShell #viewRoot:has(.planning-subnav) .event strong{
+  font-size:14px;
+  line-height:1.45;
+}
+#appShell #viewRoot:has(.planning-subnav) .event p{
+  font-size:12px;
+  line-height:1.55;
+}
+#appShell #viewRoot:has(.planning-subnav) .datebox b{
+  font-size:16px;
+}
+#appShell #viewRoot:has(.planning-subnav) .datebox small{
+  font-size:11px;
+}
+#appShell #viewRoot:has(.planning-subnav) .calendar-grid.weekdays{
+  font-size:12px;
+}
+#appShell #viewRoot:has(.planning-subnav) .cal-cell{
+  font-size:14px;
+}
+#appShell #viewRoot:has(.planning-subnav) .calendar-event b{
+  font-size:15px;
+  line-height:1.4;
+}
+#appShell #viewRoot:has(.planning-subnav) .calendar-event p{
+  font-size:13px;
+  line-height:1.55;
+}
+#appShell #viewRoot:has(.planning-subnav) .calendar-legend{
+  font-size:12px;
+}
+#appShell #viewRoot:has(.planning-subnav) .timer-presets button{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:11px;
+  line-height:1.3;
+}
+#appShell #viewRoot:has(.planning-subnav) .focus-status{
+  font-size:12px;
+  line-height:1.5;
+}
+@media(max-width:650px){
+  #appShell #viewRoot:has(.planning-subnav) .planning-subnav button{
+    font-size:12px !important;
+    padding:9px 12px;
+  }
+  #appShell #viewRoot:has(.planning-subnav) .agenda-item-date small{
+    font-size:11px;
+  }
+  #appShell #viewRoot:has(.planning-subnav) .cal-cell{
+    font-size:12px;
+  }
+}
