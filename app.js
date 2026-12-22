@@ -635,6 +635,9 @@ function oralNotesPage(){
  const draft=data.prep.oralNotesDraft||{title:"",body:""};
  return '<section class="card notebook-editor oral-notes-card"><div class="cardhead"><div><h2>Preparar anotações para a prova oral</h2><p class="small">Escreva um registro por assunto, com os pontos em linhas separadas. Ao salvar, ele sai daqui e fica arquivado em Caderno → Prova oral.</p></div></div><form id="prepOralNoteForm"><label class="field"><span>Assunto / título</span><input id="prepOralNoteTitle" maxlength="120" required placeholder="Ex.: justificativa e relevância" value="'+esc(draft.title||"")+'"></label><label class="field"><span>Minhas anotações em tópicos</span><textarea id="prepOralNoteBody" class="large notebook-writing" required placeholder="• Ideia principal&#10;• Argumento ou referência que sustenta a ideia&#10;• Exemplo ou possível pergunta da banca">'+esc(draft.body||"")+'</textarea></label><div class="buttonrow"><span class="small">Cada salvamento cria um registro organizado no Caderno.</span><button class="btn primary" type="submit">Salvar no Caderno</button></div></form></section>';
 }
+function notebookOralPage(){
+ return cadernoArchiveSection("oral","Prova oral","Registros finalizados para apresentação e arguição, separados por assunto.","Ainda não há anotações arquivadas. Escreva na Prova oral e salve no Caderno.");
+}
 function notebookFichamentosPage(){
  return cadernoArchiveSection("fichamentos","Fichamentos","Fichamentos prontos, com referência bibliográfica e conteúdo preservados.","Ainda não há fichamentos arquivados. Use a aba Fichamentos para escrever e salvar.");
 }
