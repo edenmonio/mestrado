@@ -1395,15 +1395,21 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
  padding:0 0 14px;margin:0 0 18px;border-bottom:1px solid var(--line);
 }
 #appShell #viewRoot .notebook-tab{
- border:1px solid #e4d9e8;border-radius:9px 9px 0 0;
- background:#faf7fb;color:#765d7d;padding:9px 13px;
- font:700 12px/1.35 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;max-width:220px;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ display:inline-flex;align-items:center;gap:7px;
+ border:1px solid #e4d9e8;border-radius:999px;
+ background:#faf7fb;color:#765d7d;padding:9px 14px;
+ font:700 12px/1.35 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;max-width:240px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .15s,border-color .15s;
 }
 #appShell #viewRoot .notebook-tab.active{
- background:#eee5f1;border-color:#cbb8d2;color:#563b61;
- box-shadow:inset 0 -2px 0 #76517f;
+ background:#eee5f1;border-color:#bfa9c8;color:#563b61;
+ box-shadow:0 0 0 2px #eee5f1;
 }
+#appShell #viewRoot .note-bubble-check{
+ display:inline-grid;place-items:center;flex:0 0 17px;width:17px;height:17px;
+ border-radius:50%;background:#e7efe8;color:#55775c;font-size:11px;font-weight:900;
+}
+#appShell #viewRoot .note-bubble-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #appShell #viewRoot .notebook-editor{max-width:100%}
 #appShell #viewRoot .notebook-editor .field{display:grid;gap:7px;margin-bottom:17px}
 #appShell #viewRoot .notebook-editor .field>span{font-size:12px;font-weight:750;color:var(--ink)}
