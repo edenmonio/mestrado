@@ -1058,3 +1058,25 @@ body{
     font-size:12px;
   }
 }
+
+/* UnB: alertas de cronograma, ferramenta de pesquisa e leitura */
+.monitor-status{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:15px}
+.monitor-status b{display:block;font-size:12px;color:var(--plum2)}.monitor-status p{margin:3px 0 0;font-size:10px;color:var(--muted);line-height:1.5}
+.monitor-status a,.monitor-status button{font-size:10px;font-weight:800;white-space:nowrap;color:var(--plum);text-decoration:none}
+.monitor-waiting{background:#faf7fb;border-color:#e9dfed}.monitor-error{background:#fff5ed;border-color:#f1d9c5}.monitor-error b{color:#995a2f}
+.monitor-alert{padding:22px 24px;border:2px solid #c86a79;border-radius:14px;background:linear-gradient(135deg,#fff2f3,#fff9f4);margin:0 0 17px;box-shadow:0 8px 25px #873b5015}
+.monitor-alert-kicker{font-size:10px;letter-spacing:.12em;font-weight:900;color:#a93e58}
+.monitor-alert h2{font-size:20px;line-height:1.25;color:#713044;margin:7px 0}
+.monitor-alert>p{font-size:12px;line-height:1.6;color:#754f59;margin:7px 0}
+.monitor-alert-meta{font-size:10px;color:#8d6971;margin-top:10px}
+.monitor-alert-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:15px}
+.monitor-alert-actions a,.monitor-ack{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;padding:9px 12px;font-size:10px;font-weight:800;text-decoration:none;border:1px solid #d7c3ca}
+.monitor-alert-actions a.primary{background:#79364c;color:#fff;border-color:#79364c}
+.monitor-alert-actions a.secondary{background:#fff;color:#754657}
+.monitor-ack{background:transparent;color:#754657;cursor:pointer}
+.timer-sound-toggle{display:flex;align-items:center;gap:9px;margin:9px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#faf7fb;cursor:pointer}
+.timer-sound-toggle input{accent-color:var(--plum);width:16px;height:16px}
+.timer-sound-toggle span{display:grid;gap:1px}.timer-sound-toggle strong{font-size:11px;color:var(--ink)}.timer-sound-toggle small{font-size:10px;color:var(--muted)}
+.project-readiness,.practice-summary{margin:0 0 14px}.practice-summary .value{font-size:23px}
+.reading-session{margin-top:8px;padding-top:7px;border-top:1px solid #f1edf2}.reading-session p{font-size:10px;color:var(--muted);margin:4px 0}
+.reading-update{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.reading-update input{width:75px;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
