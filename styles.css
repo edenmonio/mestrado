@@ -1387,3 +1387,41 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
   font-size:11px;
   line-height:1.5;
 }
+
+
+/* Caderno de preparação: abas individuais para anotações livres */
+#appShell #viewRoot .notebook-tabs{
+ display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+ padding:0 0 14px;margin:0 0 18px;border-bottom:1px solid var(--line);
+}
+#appShell #viewRoot .notebook-tab{
+ border:1px solid #e4d9e8;border-radius:9px 9px 0 0;
+ background:#faf7fb;color:#765d7d;padding:9px 13px;
+ font:700 12px/1.35 inherit;cursor:pointer;max-width:220px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#appShell #viewRoot .notebook-tab.active{
+ background:#eee5f1;border-color:#cbb8d2;color:#563b61;
+ box-shadow:inset 0 -2px 0 #76517f;
+}
+#appShell #viewRoot .notebook-editor{max-width:100%}
+#appShell #viewRoot .notebook-editor .field{display:grid;gap:7px;margin-bottom:17px}
+#appShell #viewRoot .notebook-editor .field>span{font-size:12px;font-weight:750;color:var(--ink)}
+#appShell #viewRoot .notebook-editor input{
+ width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;
+ color:var(--ink);font:13px/1.5 inherit;padding:12px 13px;
+}
+#appShell #viewRoot .notebook-writing{
+ min-height:340px;width:100%;resize:vertical;line-height:1.7;
+}
+#appShell #viewRoot .notebook-count{margin:10px 4px;color:var(--muted)}
+#appShell #viewRoot .notebook-editor .buttonrow{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+#appShell #viewRoot .notebook-editor .danger{
+ border:1px solid #e8cbd1;background:#fff7f8;color:#9b4c5d;
+}
+@media(max-width:600px){
+ #appShell #viewRoot .notebook-writing{min-height:250px}
+ #appShell #viewRoot .notebook-tab{max-width:100%;font-size:11px;padding:8px 10px}
+}
