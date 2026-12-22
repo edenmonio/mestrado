@@ -133,7 +133,7 @@ def main():
             baseline_at = now
         elif change_detected:
             latest_change = {
-                "id": signature,
+                "id": now + "-" + signature[:12],
                 "detectedAt": now,
                 "summary": "O edital ou a listagem oficial de editais vigentes do PPGCINF foi alterado.",
                 "previousSignature": old_signature,
