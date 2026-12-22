@@ -2,7 +2,7 @@ name: Monitorar edital PPGCINF 2027/2
 
 on:
   schedule:
-    - cron: "0 5,11,17,23 * * *"
+    - cron: "0 11 * * *"
   workflow_dispatch:
   push:
     branches: [main]
