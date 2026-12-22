@@ -149,3 +149,17 @@ header.topbar{
 }
 #appShell > header.topbar .brand strong,
 #appShell > header.topbar .brand{color:#fff !important}
+
+
+/* Subtópicos da Pesquisa: tipografia no padrão visual do IFG.
+   As abas da Preparação permanecem com o tamanho original. */
+.subnav.research-subnav button{
+  font-size:13px;
+  padding:10px 14px;
+}
+@media(max-width:560px){
+  .subnav.research-subnav button{
+    font-size:12px;
+    padding:9px 12px;
+  }
+}
