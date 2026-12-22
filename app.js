@@ -565,7 +565,7 @@ function prepInformationPage(){
  return h;
 }
 function prep(){
- let items=[["information","Informações"],["themes","Temas da prova"],["written","Prova escrita"],["reading","Plano de leitura"],["oral","Prova oral"],["notebook","Caderno"]];
+ let items=[["information","Informações"],["reading","Plano de leitura"],["themes","Temas da prova"],["written","Prova escrita"],["oral","Prova oral"],["notebook","Caderno"]];
  let h=tabs(items,pTab,"prep-tab");
  if(pTab==="information")h+=prepInformationPage();
  if(pTab==="themes")h+=themesPage();
