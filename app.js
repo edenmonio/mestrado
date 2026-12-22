@@ -700,7 +700,7 @@ $$("[data-del-work]").forEach(b=>b.addEventListener("click",async()=>{data.resea
 $$("[data-del-ref]").forEach(b=>b.addEventListener("click",async()=>{data.research.references.splice(+b.dataset.delRef,1);await save();refreshCurrentPage()}));
 
 
-$("#fileInput")?.addEventListener("change",async e=>{await addFiles(e.target.files,$("#fileArea").value);e.target.value="";selection()});
+$("#fileInput")?.addEventListener("change",async e=>{await addFiles(e.target.files,$("#fileArea").value);e.target.value="";refreshCurrentPage()});
 $$("[data-open-file]").forEach(b=>b.addEventListener("click",()=>downloadFile(b.dataset.openFile)));
 $$("[data-remove-file]").forEach(b=>b.addEventListener("click",async()=>{if(confirm("Excluir arquivo?")){await deleteStored(b.dataset.removeFile);data.attachments=data.attachments.filter(x=>x.id!==b.dataset.removeFile);await save();refreshCurrentPage()}}));
 $("#timerStart")?.addEventListener("click",startTimer);$("#timerPause")?.addEventListener("click",pause);$("#timerReset")?.addEventListener("click",resetTimer)}
