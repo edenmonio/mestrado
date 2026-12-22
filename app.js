@@ -14,8 +14,8 @@ const TASKS={
 const THEMES=["Informação como objeto de estudo da Ciência da Informação","Ciência da Informação: perspectivas epistemológicas e dimensões sociais","Interdisciplinaridade na Ciência da Informação"];
 const REFS=["Albagli (org.) · Fronteiras da ciência da informação (2013)","Araújo · A Ciência da Informação como ciência social (2003)","Belkin · Information concepts for information science (1978)","Bicalho e Oliveira · Multidisciplinaridade e interdisciplinaridade (2011)","Borko · Information science: what is it? (1968)","Capurro e Hjørland · O conceito de informação (2007)","Capurro · Epistemologia e Ciência da Informação (2003)","Farradane · Knowledge, information, and information science (1980)","Frohmann · O caráter social, material e público da informação (2008)","González de Gómez · Bibliotecas, símbolos e algoritmos (2026)","González de Gómez · Ciência, Estado e sociedade (2003)","Ingwersen · Information and information science in context (1992)","Le Coadic · A ciência da informação (2004)","McGarry · O contexto dinâmico da informação (1999)","Marques e Gomes · Ciência da Informação: visões e tendências (2017)","Pinheiro · Mutações na Ciência da Informação (2018)","Pinheiro · Desdobramentos disciplinares e interdisciplinaridade (2006)","Pinheiro (org.) · Ciência da informação, ciências sociais e interdisciplinaridade (1999)","Rabello · Informação materializada e institucionalizada como documento (2019)","Rendón Rojas · Epistemologia da ciência da informação (2012)","Rendón Rojas · Ciencia bibliotecológica y de la información (2008)","Robredo · Da Ciência da Informação revisitada (2003)","Saracevic · Ciência da Informação: origem, evolução e relações (1996)","Smit · A informação na Ciência da Informação (2012)","Tognoli et al. · O papel social da Ciência da Informação (2023)","Wersig · Information science: the study of post modern knowledge usage (1993)"];
 const LINES=[{title:"Produção, socialização e usos da informação e do conhecimento",desc:"Produção, mediação, práticas sociais, circulação, apropriação e usos da informação.",dirs:[["1 · Agentes do Patrimônio, agentes da Informação","Informação, documentos e patrimonialização."],["2 · Escola Cidadã: Educação e Comunicação para a Promoção da saúde do escolar","Educação, comunicação e práticas participativas."],["3 · Ciência aberta e educação popular como práxis","Repositórios, tecnologias sociais e cidadania informacional."],["4 · Produção e pesquisa científica em Ciência da Informação","Métodos de pesquisa em CI, diversidade, arquivos de gênero e memória."],["5 · Usos sociopolíticos da informação, memória e conhecimento","Informação, memória, educação antirracista e relações étnico-raciais."],["6 · Consolidação e Operacionalização do Letramento","Busca, validação e uso crítico da informação."]]},{title:"Gestão, tecnologias e organização da informação e do conhecimento",desc:"Gestão e organização da informação, sistemas, tecnologias, metadados e preservação.",dirs:[["7 · Metadados como infraestrutura para dados abertos e conectados em bibliotecas","Metadados e Linked Open Data."],["8 · Modelos de Aceitação e Uso da Tecnologia em Ecossistemas Sociointeligentes","Apropriação informacional e tecnologias inteligentes."],["9 · Desafios dos metadados na organização e representação","Metadados, modelos conceituais e Linked Data."],["10 · Ontologias aplicadas à organização, interoperabilidade e governança","Ontologias e governança de dados."],["11 · Gestão, mediação e preservação em repositórios digitais","Preservação digital, OAIS e repositórios confiáveis."]]}];
-function fresh(){return {checks:{},timerSoundEnabled:true,attachments:[],research:{title:"",question:"",objective:"",specific:"",justification:"",delimitation:"",method:"",line:"",directions:"",tcc:"",intro:"",literature:"",methodDraft:"",impact:"",results:"",schedule:"",refsDraft:"",works:[],references:[],matrix:[],ideas:[]},memorial:{trajectory:"",transition:"",affirmation:"",prejudice:"",expectations:"",community:"",notes:""},profile:{},prep:{notes:"",oral:"",practices:[],themeNotes:{},readings:[],notebook:[],notebookDraft:{title:"",body:""},notebookActive:""},projectPlan:{searches:[]},planning:{items:[],sessions:[]}}}
-let data=null,key=null,editalMonitor=null,queue=Promise.resolve(),view="home",planningTab="agenda",sTab="timeline",rTab="theme",pTab="information",calDate=new Date(2027,0,1),calSelected="2027-01-25",timer={left:5400,duration:5400,on:false,id:null,endsAt:null,mode:"study",activity:"",sessionSaved:false};
+function fresh(){return {checks:{},timerSoundEnabled:true,attachments:[],research:{title:"",question:"",objective:"",specific:"",justification:"",delimitation:"",method:"",line:"",directions:"",tcc:"",intro:"",literature:"",methodDraft:"",impact:"",results:"",schedule:"",refsDraft:"",works:[],references:[],matrix:[],ideas:[]},memorial:{trajectory:"",transition:"",affirmation:"",prejudice:"",expectations:"",community:"",notes:""},profile:{},prep:{notes:"",oral:"",practices:[],themeNotes:{},readings:[],notebook:[],notebookDraft:{title:"",body:""},notebookActive:"",fichamentos:[],fichamentosDraft:{title:"",reference:"",body:""},fichamentosActive:"",fichamentosMigrated:false},projectPlan:{searches:[]},planning:{items:[],sessions:[]}}}
+let data=null,key=null,editalMonitor=null,queue=Promise.resolve(),view="home",planningTab="agenda",sTab="timeline",rTab="theme",pTab="information",prepNotebookSection="themes",prepThemeActive="0",calDate=new Date(2027,0,1),calSelected="2027-01-25",timer={left:5400,duration:5400,on:false,id:null,endsAt:null,mode:"study",activity:"",sessionSaved:false};
 let timerAudioContext=null;
 function getTimerAudioContext(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -67,6 +67,27 @@ async function enc(s){let iv=crypto.getRandomValues(new Uint8Array(12)),cipher=a
 async function dec(x){return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:decode(x.iv)},key,decode(x.cipher)))}
 function vault(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
 
+function migratePrepFichamentos(){
+ const p=data.prep||(data.prep={});
+ if(p.fichamentosMigrated)return false;
+ p.fichamentos=Array.isArray(p.fichamentos)?p.fichamentos:[];
+ (p.readings||[]).forEach((row,i)=>{
+  const body=String(row.notes||"").trim();if(!body)return;
+  const title=String(row.title||"Leitura sem título").trim();
+  p.fichamentos.push({
+   id:"ficha-migrada-"+i,
+   title:"Fichamento — "+title,
+   reference:[title,row.date?"Leitura em "+row.date:"",row.start&&row.end?"páginas "+row.start+"–"+row.end:""].filter(Boolean).join(" · "),
+   body,
+   migrated:true,
+   updatedAt:new Date().toISOString()
+  });
+ });
+ p.fichamentosDraft=p.fichamentosDraft||{title:"",reference:"",body:""};
+ p.fichamentosActive=p.fichamentosActive||"";
+ p.fichamentosMigrated=true;
+ return true;
+}
 async function openPanel(){try{
  const keyName="ppgcinf.autoKey.v1";let token=localStorage.getItem(keyName);
  if(!token){token=encode(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem(keyName,token)}
@@ -74,7 +95,8 @@ async function openPanel(){try{
  const salt=new Uint8Array(16);
  key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:1000,hash:"SHA-256"},raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
  const v=vault();
- if(v&&v.iv&&v.cipher){data=JSON.parse(await dec({iv:v.iv,cipher:v.cipher}));data.prep=data.prep||{};data.prep.themeNotes=data.prep.themeNotes||{};data.prep.readings=data.prep.readings||[];data.prep.notebook=Array.isArray(data.prep.notebook)?data.prep.notebook:[];data.prep.notebookDraft=data.prep.notebookDraft||{title:"",body:""};data.prep.notebookActive=data.prep.notebookActive||"";data.research.matrix=Array.isArray(data.research.matrix)?data.research.matrix:[];data.timerSoundEnabled=data.timerSoundEnabled!==false;data.projectPlan=data.projectPlan||{searches:[]};data.projectPlan.searches=data.projectPlan.searches||[];data.planning=data.planning||{items:[],sessions:[]};data.planning.items=Array.isArray(data.planning.items)?data.planning.items:[];data.planning.sessions=Array.isArray(data.planning.sessions)?data.planning.sessions:[]}else{data=fresh();await save()}
+ if(v&&v.iv&&v.cipher){data=JSON.parse(await dec({iv:v.iv,cipher:v.cipher}));data.prep=data.prep||{};data.prep.themeNotes=data.prep.themeNotes||{};data.prep.readings=data.prep.readings||[];data.prep.notebook=Array.isArray(data.prep.notebook)?data.prep.notebook:[];data.prep.notebookDraft=data.prep.notebookDraft||{title:"",body:""};data.prep.notebookActive=data.prep.notebookActive||"";data.prep.fichamentos=Array.isArray(data.prep.fichamentos)?data.prep.fichamentos:[];data.prep.fichamentosDraft=data.prep.fichamentosDraft||{title:"",reference:"",body:""};data.prep.fichamentosActive=data.prep.fichamentosActive||"";data.research.matrix=Array.isArray(data.research.matrix)?data.research.matrix:[];data.timerSoundEnabled=data.timerSoundEnabled!==false;data.projectPlan=data.projectPlan||{searches:[]};data.projectPlan.searches=data.projectPlan.searches||[];data.planning=data.planning||{items:[],sessions:[]};data.planning.items=Array.isArray(data.planning.items)?data.planning.items:[];data.planning.sessions=Array.isArray(data.planning.sessions)?data.planning.sessions:[]}else{data=fresh();await save()}
+ const migratedFichamentos=migratePrepFichamentos();if(migratedFichamentos)await save();
  data.timerSoundEnabled=data.timerSoundEnabled!==false;restoreTimerState();
  $("#appShell").hidden=false;render();
  }catch(err){console.error("Falha ao iniciar PPGCINF:",err);$("#appShell").hidden=false;$("#viewRoot").innerHTML='<section class="card"><h1>Não foi possível abrir o painel</h1><p>O navegador não conseguiu ler os dados locais. Detalhe: <b>'+esc(err&&err.name?err.name:"erro desconhecido")+'</b> — '+esc(err&&err.message?err.message:"sem detalhes")+'</p><p>Se você ainda não cadastrou informações importantes, pode reiniciar o armazenamento deste site. Isso apaga somente os dados locais deste painel neste navegador.</p><button class="btn primary" id="resetLocal">Reiniciar painel</button></section>';const rb=$("#resetLocal");if(rb)rb.addEventListener("click",()=>{if(!confirm("Apagar os dados locais deste painel e começar do zero? Esta ação não pode ser desfeita."))return;try{localStorage.removeItem(KEY);localStorage.removeItem("ppgcinf.autoKey.v1");location.reload()}catch(e){alert("O navegador está bloqueando o armazenamento local. Permita dados do site e recarregue.")}})}}
@@ -494,7 +516,7 @@ function themesPage(){
  ["2","Ciência da Informação: perspectivas epistemológicas e dimensões sociais","Estude como a área constrói seu objeto, seus conceitos e seus métodos. Relacione fundamentos epistemológicos às condições históricas e sociais da informação, considerando sujeitos, instituições, poder, cultura, desigualdades e usos.","A Ciência da Informação é uma ciência social?;Quais são seus paradigmas e perspectivas epistemológicas?;Como contexto e historicidade alteram a compreensão da informação?;Que relações existem entre informação, poder, memória e cidadania?","Capurro; Araújo; González de Gómez; Frohmann; Saracevic; Tognoli et al."],
  ["3","Interdisciplinaridade na Ciência da Informação","Compreenda a interdisciplinaridade como relação de troca teórica e metodológica entre campos, não apenas como reunião de disciplinas. Discuta a formação da Ciência da Informação e seus diálogos com Biblioteconomia, Arquivologia, Computação, Comunicação, Sociologia, Filosofia e outras áreas.","Por que a Ciência da Informação é considerada interdisciplinar?;Qual a diferença entre multidisciplinaridade, interdisciplinaridade e transdisciplinaridade?;Que ganhos e tensões surgem desses diálogos?;Como preservar a identidade científica da área?","Bicalho e Oliveira; Pinheiro; Saracevic; Wersig; Albagli."]
  ];
- return '<div class="info rose"><strong>Como usar esta página:</strong> estude um tema por vez, faça fichamentos, construa uma tese central e treine uma resposta de 90 a 150 linhas. Os nomes abaixo são pontos de partida; confira a bibliografia completa do Anexo XIV.</div>'+guides.map(g=>'<section class="card theme-study"><div class="theme-number">TEMA '+g[0]+'</div><h2>'+g[1]+'</h2><p>'+g[2]+'</p><h3>Perguntas para orientar o estudo</h3><ul>'+g[3].split(";").map(q=>'<li>'+esc(q)+'</li>').join("")+'</ul><div class="info">Pontos de partida bibliográficos: '+g[4]+'.</div><div class="field"><label>Meu resumo, conceitos e relações entre autores</label><textarea class="large" data-field="prep.themeNotes.'+(Number(g[0])-1)+'" placeholder="Registre suas anotações, citações, exemplos e dúvidas...">'+esc((data.prep.themeNotes||{})[Number(g[0])-1]||"")+'</textarea><div class="buttonrow prep-save-row"><button type="button" class="btn primary" data-prep-save>Salvar</button></div></div><label class="check"><input type="checkbox" data-check="studyTheme'+g[0]+'" '+(data.checks["studyTheme"+g[0]]?"checked":"")+'><span><strong>Consigo explicar este tema sem consultar o material</strong></span></label></section>').join("");
+ return '<div class="info rose"><strong>Como usar esta página:</strong> estude um tema por vez, faça fichamentos, construa uma tese central e treine uma resposta de 90 a 150 linhas. Os nomes abaixo são pontos de partida; confira a bibliografia completa do Anexo XIV.</div>'+guides.map(g=>'<section class="card theme-study"><div class="theme-number">TEMA '+g[0]+'</div><h2>'+g[1]+'</h2><p>'+g[2]+'</p><h3>Perguntas para orientar o estudo</h3><ul>'+g[3].split(";").map(q=>'<li>'+esc(q)+'</li>').join("")+'</ul><div class="info">Pontos de partida bibliográficos: '+g[4]+'.</div><div class="info">O resumo, os conceitos e as relações entre autores deste tema ficam organizados no <strong>Caderno → Temas da prova</strong>.</div><div class="buttonrow"><button type="button" class="btn secondary" data-go="prep" data-sub="notebook" data-notebook-section="themes" data-notebook-theme="'+(Number(g[0])-1)+'">Escrever no Caderno</button></div><label class="check"><input type="checkbox" data-check="studyTheme'+g[0]+'" '+(data.checks["studyTheme"+g[0]]?"checked":"")+'><span><strong>Consigo explicar este tema sem consultar o material</strong></span></label></section>').join("");
 }
 function readingGroups(){
  const groups=new Map();
@@ -516,15 +538,15 @@ function readingPage(){
  let h='<div class="grid g2"><section class="card"><h2>Registrar sessão de leitura</h2><p class="small">Use o mesmo título para continuar a leitura de uma obra. Páginas repetidas não serão contadas duas vezes.</p><form id="readingForm" class="mt">';
  h+='<div class="field"><label>Texto / referência</label><input name="title" required placeholder="Autor — Título da obra"></div>';
  h+='<div class="formgrid"><div class="field"><label>Total de páginas</label><input name="total" type="number" min="1" required placeholder="90"></div><div class="field"><label>Data</label><input name="date" type="date" value="'+today()+'"></div><div class="field"><label>Comecei na página</label><input name="start" type="number" min="1" required value="1"></div><div class="field"><label>Li até a página</label><input name="end" type="number" min="0" required value="0"></div></div>';
- h+='<div class="field"><label>Fichamento / notas desta sessão</label><textarea name="notes"></textarea></div><button class="primary">Adicionar sessão</button></form></section>';
+ h+='<div class="info">Os fichamentos ficam organizados no <strong>Preparação → Caderno → Fichamentos</strong>.</div><div class="buttonrow"><button type="button" class="btn secondary" data-go="prep" data-sub="notebook" data-notebook-section="fichamentos">Abrir fichamentos</button><button class="primary">Adicionar sessão</button></div></form></section>';
  h+='<section class="card"><h2>Progresso da biblioteca</h2><div class="value">'+read+' páginas lidas</div><div class="bar"><span style="width:'+pct(read,total)+'%"></span></div><p class="small">'+groups.length+' texto(s) · '+read+' de '+total+' páginas únicas contabilizadas · '+pct(read,total)+'%.</p><p class="small">Ao registrar novamente uma página já lida, ela não aumenta o total.</p></section></div>';
  h+='<section class="card mt"><h2>Leituras em andamento</h2>';
- h+=groups.length?groups.map(g=>'<article class="listcard"><b>'+esc(g.title)+'</b><p>'+g.pages+' de '+g.total+' páginas únicas · '+pct(g.pages,g.total)+'%</p><div class="bar"><span style="width:'+pct(g.pages,g.total)+'%"></span></div>'+g.rows.map(x=>'<div class="reading-session"><p>'+esc(x.date||"Sem data")+' · páginas '+esc(x.start)+'–'+esc(x.end)+' ('+Math.max(0,Number(x.end)-Number(x.start)+1)+' nesta sessão)</p><form class="reading-update" data-reading-update="'+x.index+'"><label class="small">Li até a página <input name="end" type="number" min="'+Math.max(0,Number(x.start)-1)+'" max="'+esc(x.total)+'" value="'+esc(x.end)+'"></label><button class="btn-small">Atualizar</button><button type="button" class="btn-small" data-del-reading="'+x.index+'">Excluir sessão</button></form>'+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</div>').join("")+'</article>').join(""):'<div class="empty">Adicione o primeiro texto.</div>';
+ h+=groups.length?groups.map(g=>'<article class="listcard"><b>'+esc(g.title)+'</b><p>'+g.pages+' de '+g.total+' páginas únicas · '+pct(g.pages,g.total)+'%</p><div class="bar"><span style="width:'+pct(g.pages,g.total)+'%"></span></div>'+g.rows.map(x=>'<div class="reading-session"><p>'+esc(x.date||"Sem data")+' · páginas '+esc(x.start)+'–'+esc(x.end)+' ('+Math.max(0,Number(x.end)-Number(x.start)+1)+' nesta sessão)</p><form class="reading-update" data-reading-update="'+x.index+'"><label class="small">Li até a página <input name="end" type="number" min="'+Math.max(0,Number(x.start)-1)+'" max="'+esc(x.total)+'" value="'+esc(x.end)+'"></label><button class="btn-small">Atualizar</button><button type="button" class="btn-small" data-del-reading="'+x.index+'">Excluir sessão</button></form>'+'</div>').join("")+'</article>').join(""):'<div class="empty">Adicione o primeiro texto.</div>';
  h+='</section><section class="card mt"><h2>Referências do Anexo XIV</h2><p class="small">Marque após ler e fichar.</p><div class="bar"><span style="width:'+pct(REFS.filter((r,i)=>data.checks["ref"+i]).length,REFS.length)+'%"></span></div>'+REFS.map((r,i)=>'<label class="check"><input type="checkbox" data-check="ref'+i+'" '+(data.checks["ref"+i]?"checked":"")+'><span><strong>'+esc(r)+'</strong></span></label>').join("")+'</section>';
  return h;
 }
 
-function notebookPage(){
+function notebookFreePage(){
  const notes=data.prep.notebook||[],active=data.prep.notebookActive||"",idx=notes.findIndex(x=>x.id===active),isNew=idx<0;
  let h='<section class="card notebook-card"><div class="cardhead"><div><h2>Caderno de preparação</h2><p class="small">Um espaço livre para organizar suas ideias, escrever sobre os temas, relacionar autores e registrar o que quiser. Cada anotação fica guardada em uma aba própria.</p></div></div><div class="notebook-tabs">';
  h+='<button type="button" class="notebook-tab '+(isNew?'active':'')+'" data-prep-note-new>+ Nova anotação</button>';
@@ -539,6 +561,42 @@ function notebookPage(){
  }
  h+='</section>';
  if(notes.length)h+='<p class="small notebook-count">'+notes.length+' anotação(ões) salva(s) neste navegador.</p>';
+ return h;
+}
+function notebookPage(){
+ const section=prepNotebookSection||"themes";
+ const themes=[
+  "Informação como objeto de estudo da Ciência da Informação",
+  "Ciência da Informação: perspectivas epistemológicas e dimensões sociais",
+  "Interdisciplinaridade na Ciência da Informação"
+ ];
+ let h='<section class="card notebook-card"><div class="cardhead"><div><h2>Caderno de preparação</h2><p class="small">Aqui ficam seus textos de estudo, fichamentos e anotações, cada um em seu espaço.</p></div></div><div class="notebook-tabs">';
+ h+='<button type="button" class="notebook-tab '+(section==="themes"?"active":"")+'" data-notebook-section="themes">Temas da prova</button>';
+ h+='<button type="button" class="notebook-tab '+(section==="fichamentos"?"active":"")+'" data-notebook-section="fichamentos">Fichamentos</button>';
+ h+='<button type="button" class="notebook-tab '+(section==="free"?"active":"")+'" data-notebook-section="free">Anotações livres</button>';
+ h+='</div>';
+ if(section==="themes"){
+  const active=Math.max(0,Math.min(2,Number(prepThemeActive)||0));
+  h+='<p class="small">Cada tema tem seu próprio espaço para resumo, conceitos, citações e relações entre autores. O conteúdo que antes ficava na página Prova escrita foi mantido e aparece aqui.</p><div class="notebook-tabs">';
+  h+=themes.map((t,i)=>'<button type="button" class="notebook-tab '+(i===active?"active":"")+'" data-notebook-theme="'+i+'"><span class="note-bubble-title">Tema '+(i+1)+'</span></button>').join("");
+  h+='</div><div class="notebook-editor"><h3>'+esc(themes[active])+'</h3><label class="field"><span>Meu resumo, conceitos e relações entre autores</span><textarea class="large notebook-writing" data-field="prep.themeNotes.'+active+'" placeholder="Registre seu resumo, conceitos centrais, citações, exemplos e relações ou divergências entre autores...">'+esc((data.prep.themeNotes||{})[active]||"")+'</textarea></label><div class="buttonrow"><span class="small">As alterações também são salvas automaticamente.</span><button type="button" class="btn primary" data-prep-save>Salvar</button></div></div>';
+ }else if(section==="fichamentos"){
+  const notes=data.prep.fichamentos||[],active=data.prep.fichamentosActive||"",idx=notes.findIndex(x=>x.id===active),isNew=idx<0;
+  h+='<p class="small">Cada fichamento fica em uma aba própria. Registre a referência e suas anotações; os registros antigos das sessões de leitura foram trazidos para cá.</p><div class="notebook-tabs"><button type="button" class="notebook-tab '+(isNew?'active':'')+'" data-prep-ficha-new>+ Novo fichamento</button>';
+  h+=notes.map((n,i)=>'<button type="button" class="notebook-tab notebook-bubble '+(n.id===active?'active':'')+'" data-prep-ficha-select="'+esc(n.id)+'"><span class="note-bubble-check">✓</span><span class="note-bubble-title">'+esc(n.title||("Fichamento "+(i+1)))+'</span></button>').join("");
+  h+='</div>';
+  if(isNew){
+   const draft=data.prep.fichamentosDraft||{title:"",reference:"",body:""};
+   h+='<form id="prepFichaForm" class="notebook-editor"><label class="field"><span>Nome do fichamento</span><input id="prepFichaTitle" maxlength="120" required placeholder="Ex.: O conceito de informação" value="'+esc(draft.title||"")+'"></label><label class="field"><span>Referência bibliográfica</span><input id="prepFichaReference" maxlength="400" placeholder="Autor. Título. Ano..." value="'+esc(draft.reference||"")+'"></label><label class="field"><span>Fichamento / suas anotações</span><textarea id="prepFichaBody" class="large notebook-writing" placeholder="Ideias centrais, conceitos, argumentos, citações com páginas, comentários e relações com outros textos...">'+esc(draft.body||"")+'</textarea></label><div class="buttonrow"><button class="btn primary" type="submit">Salvar fichamento</button></div></form>';
+  }else{
+   const n=notes[idx];
+   h+='<div class="notebook-editor"><label class="field"><span>Nome do fichamento</span><input data-field="prep.fichamentos.'+idx+'.title" maxlength="120" value="'+esc(n.title||"")+'"></label><label class="field"><span>Referência bibliográfica</span><input data-field="prep.fichamentos.'+idx+'.reference" maxlength="400" value="'+esc(n.reference||"")+'"></label><label class="field"><span>Fichamento / suas anotações</span><textarea class="large notebook-writing" data-field="prep.fichamentos.'+idx+'.body" placeholder="Escreva seu fichamento...">'+esc(n.body||"")+'</textarea></label><div class="buttonrow"><span class="small">Você pode salvar quando terminar de editar.</span><button type="button" class="btn primary" data-prep-save>Salvar</button><button type="button" class="btn-small danger" data-prep-ficha-delete="'+esc(n.id)+'">Excluir fichamento</button></div></div>';
+  }
+  if(notes.length)h+='<p class="small notebook-count">'+notes.length+' fichamento(s) salvo(s) neste navegador.</p>';
+ }else{
+  h+=notebookFreePage();
+ }
+ h+='</section>';
  return h;
 }
 function prepInformationPage(){
@@ -582,7 +640,7 @@ function bindView(){
 $("[data-check]").forEach(c=>c.addEventListener("change",async()=>{data.checks[c.dataset.check]=c.checked;await save();render()}));
 $("#calPrev")?.addEventListener("click",async()=>{await save();calDate=new Date(calDate.getFullYear(),calDate.getMonth()-1,1);prep()});$("#calNext")?.addEventListener("click",async()=>{await save();calDate=new Date(calDate.getFullYear(),calDate.getMonth()+1,1);prep()});
 $$("[data-cal-day]").forEach(b=>b.addEventListener("click",()=>{calSelected=b.dataset.calDay;prep()}));
-$$("[data-go]").forEach(b=>b.addEventListener("click",async()=>{await save();view=b.dataset.go;if(b.dataset.sub){if(view==="selection")sTab=b.dataset.sub;if(view==="prep")pTab=b.dataset.sub}render()}));
+$("[data-go]").forEach(b=>b.addEventListener("click",async()=>{await save();view=b.dataset.go;if(b.dataset.sub){if(view==="selection")sTab=b.dataset.sub;if(view==="prep")pTab=b.dataset.sub}if(b.dataset.notebookSection)prepNotebookSection=b.dataset.notebookSection;if(b.dataset.notebookTheme!==undefined)prepThemeActive=b.dataset.notebookTheme;render()}));
 let rf=$("#readingForm");if(rf)rf.addEventListener("submit",async e=>{e.preventDefault();let x=Object.fromEntries(new FormData(rf).entries());if(+x.end>+x.total||+x.end<+x.start-1){msg("Confira o intervalo de páginas.");return}data.prep.readings.push(x);await save();prep()});document.querySelectorAll("[data-reading-update]").forEach(f=>f.addEventListener("submit",async e=>{e.preventDefault();let x=data.prep.readings[+f.dataset.readingUpdate],end=+new FormData(f).get("end");if(end>+x.total||end<+x.start-1){msg("Confira o número da página.");return}x.end=String(end);await save();prep()}));document.querySelectorAll("[data-del-reading]").forEach(b=>b.addEventListener("click",async()=>{data.prep.readings.splice(+b.dataset.delReading,1);await save();prep()}));
 $$("[data-del-matrix]").forEach(b=>b.addEventListener("click",async()=>{data.research.matrix.splice(+b.dataset.delMatrix,1);await save();research()}));
 $$("[data-del-search]").forEach(b=>b.addEventListener("click",async()=>{data.projectPlan.searches.splice(+b.dataset.delSearch,1);await save();research()}));
@@ -597,7 +655,7 @@ $("#timerStart")?.addEventListener("click",startTimer);$("#timerPause")?.addEven
 function bindGlobal(){
  const root=$("#viewRoot");
  root?.addEventListener("input",e=>{
-  const field=e.target.closest("[data-field]");if(!field){if(e.target.id==="prepNoteTitle"||e.target.id==="prepNoteBody"){data.prep.notebookDraft=data.prep.notebookDraft||{title:"",body:""};data.prep.notebookDraft[e.target.id==="prepNoteTitle"?"title":"body"]=e.target.value;setSaveIndicator("Alterações pendentes","pending");clearTimeout(e.target._saveTimer);e.target._saveTimer=setTimeout(()=>save().catch(()=>msg("Falha ao salvar no navegador.")),350);}return;}
+  const field=e.target.closest("[data-field]");if(!field){if(["prepNoteTitle","prepNoteBody","prepFichaTitle","prepFichaReference","prepFichaBody"].includes(e.target.id)){const isFicha=e.target.id.startsWith("prepFicha");const draftKey=isFicha?"fichamentosDraft":"notebookDraft";data.prep[draftKey]=data.prep[draftKey]||(isFicha?{title:"",reference:"",body:""}:{title:"",body:""});const part=e.target.id.endsWith("Title")?"title":e.target.id.endsWith("Reference")?"reference":"body";data.prep[draftKey][part]=e.target.value;setSaveIndicator("Alterações pendentes","pending");clearTimeout(e.target._saveTimer);e.target._saveTimer=setTimeout(()=>save().catch(()=>msg("Falha ao salvar no navegador.")),350);}return;}
   set(data,field.dataset.field,field.value);
   setSaveIndicator("Alterações pendentes","pending");
   clearTimeout(field._saveTimer);
@@ -619,11 +677,20 @@ function bindGlobal(){
   finally{fileInput.value="";}
  });
  root?.addEventListener("change",async e=>{
-  const field=e.target.closest("[data-field]");if(!field){if(e.target.id==="prepNoteTitle"||e.target.id==="prepNoteBody"){data.prep.notebookDraft=data.prep.notebookDraft||{title:"",body:""};data.prep.notebookDraft[e.target.id==="prepNoteTitle"?"title":"body"]=e.target.value;try{await save()}catch(err){msg("Falha ao salvar no navegador.");}}return;}
+  const field=e.target.closest("[data-field]");if(!field){if(["prepNoteTitle","prepNoteBody","prepFichaTitle","prepFichaReference","prepFichaBody"].includes(e.target.id)){const isFicha=e.target.id.startsWith("prepFicha");const draftKey=isFicha?"fichamentosDraft":"notebookDraft";data.prep[draftKey]=data.prep[draftKey]||(isFicha?{title:"",reference:"",body:""}:{title:"",body:""});const part=e.target.id.endsWith("Title")?"title":e.target.id.endsWith("Reference")?"reference":"body";data.prep[draftKey][part]=e.target.value;try{await save()}catch(err){msg("Falha ao salvar no navegador.");}}return;}
   clearTimeout(field._saveTimer);set(data,field.dataset.field,field.value);
   try{await save();}catch(err){msg("Falha ao salvar no navegador.");}
  });
  root?.addEventListener("submit",async e=>{
+  if(e.target.id==="prepFichaForm"){
+   e.preventDefault();
+   const title=$("#prepFichaTitle")?.value.trim()||"",reference=$("#prepFichaReference")?.value.trim()||"",body=$("#prepFichaBody")?.value.trim()||"";
+   if(!title){msg("Dê um nome ao fichamento antes de salvar.");return;}
+   data.prep.fichamentos=data.prep.fichamentos||[];
+   data.prep.fichamentos.push({id:"ficha-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title,reference,body,updatedAt:new Date().toISOString()});
+   data.prep.fichamentosDraft={title:"",reference:"",body:""};data.prep.fichamentosActive="";
+   await save();prep();msg("Fichamento salvo. Um novo espaço está pronto.");return;
+  }
   if(e.target.id==="prepNoteForm"){
    e.preventDefault();
    const title=$("#prepNoteTitle")?.value.trim()||"",body=$("#prepNoteBody")?.value.trim()||"";
@@ -664,6 +731,11 @@ function bindGlobal(){
   if(b.dataset.selectionTab){await save();view="selection";sTab=b.dataset.selectionTab;selection();return;}
   if(b.dataset.researchTab){await save();view="research";rTab=b.dataset.researchTab;research();return;}
   if(b.dataset.prepTab){await save();view="prep";pTab=b.dataset.prepTab;prep();return;}
+  if(b.dataset.notebookSection){prepNotebookSection=b.dataset.notebookSection;await save();prep();return;}
+  if(b.dataset.notebookTheme!==undefined){prepThemeActive=b.dataset.notebookTheme;await save();prep();return;}
+  if(b.hasAttribute("data-prep-ficha-new")){data.prep.fichamentosActive="";await save();prep();return;}
+  if(b.dataset.prepFichaSelect){data.prep.fichamentosActive=b.dataset.prepFichaSelect;await save();prep();return;}
+  if(b.dataset.prepFichaDelete){if(!confirm("Excluir este fichamento?"))return;data.prep.fichamentos=(data.prep.fichamentos||[]).filter(n=>n.id!==b.dataset.prepFichaDelete);data.prep.fichamentosActive="";await save();prep();msg("Fichamento excluído.");return;}
   if(b.hasAttribute("data-prep-save")){try{await save();msg("Alterações salvas.");}catch(err){msg("Não foi possível salvar. Confira o armazenamento.");}return;}
   if(b.hasAttribute("data-prep-note-new")){data.prep.notebookActive="";await save();prep();return;}
   if(b.dataset.prepNoteSelect){data.prep.notebookActive=b.dataset.prepNoteSelect;await save();prep();return;}
