@@ -1565,3 +1565,9 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
   #appShell #viewRoot .research-export-label span{display:block;margin-top:2px}
   #appShell #viewRoot .research-manual-save{justify-content:space-between}
 }
+#appShell #viewRoot .research-export-head .research-save-inline{
+ min-height:29px;
+ padding:6px 9px;
+ font-size:10px;
+ line-height:1.2;
+}
