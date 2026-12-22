@@ -14,8 +14,53 @@ const TASKS={
 const THEMES=["Informação como objeto de estudo da Ciência da Informação","Ciência da Informação: perspectivas epistemológicas e dimensões sociais","Interdisciplinaridade na Ciência da Informação"];
 const REFS=["Albagli (org.) · Fronteiras da ciência da informação (2013)","Araújo · A Ciência da Informação como ciência social (2003)","Belkin · Information concepts for information science (1978)","Bicalho e Oliveira · Multidisciplinaridade e interdisciplinaridade (2011)","Borko · Information science: what is it? (1968)","Capurro e Hjørland · O conceito de informação (2007)","Capurro · Epistemologia e Ciência da Informação (2003)","Farradane · Knowledge, information, and information science (1980)","Frohmann · O caráter social, material e público da informação (2008)","González de Gómez · Bibliotecas, símbolos e algoritmos (2026)","González de Gómez · Ciência, Estado e sociedade (2003)","Ingwersen · Information and information science in context (1992)","Le Coadic · A ciência da informação (2004)","McGarry · O contexto dinâmico da informação (1999)","Marques e Gomes · Ciência da Informação: visões e tendências (2017)","Pinheiro · Mutações na Ciência da Informação (2018)","Pinheiro · Desdobramentos disciplinares e interdisciplinaridade (2006)","Pinheiro (org.) · Ciência da informação, ciências sociais e interdisciplinaridade (1999)","Rabello · Informação materializada e institucionalizada como documento (2019)","Rendón Rojas · Epistemologia da ciência da informação (2012)","Rendón Rojas · Ciencia bibliotecológica y de la información (2008)","Robredo · Da Ciência da Informação revisitada (2003)","Saracevic · Ciência da Informação: origem, evolução e relações (1996)","Smit · A informação na Ciência da Informação (2012)","Tognoli et al. · O papel social da Ciência da Informação (2023)","Wersig · Information science: the study of post modern knowledge usage (1993)"];
 const LINES=[{title:"Produção, socialização e usos da informação e do conhecimento",desc:"Produção, mediação, práticas sociais, circulação, apropriação e usos da informação.",dirs:[["1 · Agentes do Patrimônio, agentes da Informação","Informação, documentos e patrimonialização."],["2 · Escola Cidadã: Educação e Comunicação para a Promoção da saúde do escolar","Educação, comunicação e práticas participativas."],["3 · Ciência aberta e educação popular como práxis","Repositórios, tecnologias sociais e cidadania informacional."],["4 · Produção e pesquisa científica em Ciência da Informação","Métodos de pesquisa em CI, diversidade, arquivos de gênero e memória."],["5 · Usos sociopolíticos da informação, memória e conhecimento","Informação, memória, educação antirracista e relações étnico-raciais."],["6 · Consolidação e Operacionalização do Letramento","Busca, validação e uso crítico da informação."]]},{title:"Gestão, tecnologias e organização da informação e do conhecimento",desc:"Gestão e organização da informação, sistemas, tecnologias, metadados e preservação.",dirs:[["7 · Metadados como infraestrutura para dados abertos e conectados em bibliotecas","Metadados e Linked Open Data."],["8 · Modelos de Aceitação e Uso da Tecnologia em Ecossistemas Sociointeligentes","Apropriação informacional e tecnologias inteligentes."],["9 · Desafios dos metadados na organização e representação","Metadados, modelos conceituais e Linked Data."],["10 · Ontologias aplicadas à organização, interoperabilidade e governança","Ontologias e governança de dados."],["11 · Gestão, mediação e preservação em repositórios digitais","Preservação digital, OAIS e repositórios confiáveis."]]}];
-function fresh(){return {checks:{},attachments:[],research:{title:"",question:"",objective:"",specific:"",justification:"",delimitation:"",method:"",line:"",directions:"",tcc:"",intro:"",literature:"",methodDraft:"",impact:"",results:"",schedule:"",refsDraft:"",works:[],references:[],ideas:[]},memorial:{trajectory:"",transition:"",affirmation:"",prejudice:"",expectations:"",community:"",notes:""},profile:{},prep:{notes:"",oral:"",practices:[],themeNotes:{},readings:[]},projectPlan:{searches:[]},planning:{items:[],sessions:[]}}}
-let data=null,key=null,queue=Promise.resolve(),view="home",planningTab="agenda",sTab="timeline",rTab="theme",pTab="written",calDate=new Date(2027,0,1),calSelected="2027-01-25",timer={left:5400,duration:5400,on:false,id:null,mode:"study",activity:""};
+function fresh(){return {checks:{},timerSoundEnabled:true,attachments:[],research:{title:"",question:"",objective:"",specific:"",justification:"",delimitation:"",method:"",line:"",directions:"",tcc:"",intro:"",literature:"",methodDraft:"",impact:"",results:"",schedule:"",refsDraft:"",works:[],references:[],ideas:[]},memorial:{trajectory:"",transition:"",affirmation:"",prejudice:"",expectations:"",community:"",notes:""},profile:{},prep:{notes:"",oral:"",practices:[],themeNotes:{},readings:[]},projectPlan:{searches:[]},planning:{items:[],sessions:[]}}}
+let data=null,key=null,queue=Promise.resolve(),view="home",planningTab="agenda",sTab="timeline",rTab="theme",pTab="written",calDate=new Date(2027,0,1),calSelected="2027-01-25",timer={left:5400,duration:5400,on:false,id:null,endsAt:null,mode:"study",activity:"",sessionSaved:false};
+let timerAudioContext=null;
+function getTimerAudioContext(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return null;
+ if(!timerAudioContext)timerAudioContext=new AudioContextClass();
+ if(timerAudioContext.state==="suspended")timerAudioContext.resume().catch(()=>{});
+ return timerAudioContext;
+}
+function timerBellTone(freq,when,duration,volume){
+ const ctx=getTimerAudioContext();if(!ctx)return;
+ [1,2.01,3.9].forEach((partial,index)=>{
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+when,peak=volume/(index===0?1:index===1?3.3:7);
+  osc.type="sine";osc.frequency.setValueAtTime(freq*partial,start);
+  gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(peak,start+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.025);
+ });
+}
+function playTimerChime(kind){
+ if(data&&data.timerSoundEnabled===false)return;
+ if(!getTimerAudioContext())return;
+ if(kind==="start"){timerBellTone(988,0,.22,.11);return;}
+ [[784,0],[988,.16],[1175,.34],[988,.53],[1318,.74]].forEach(x=>timerBellTone(x[0],x[1],.34,.12));
+}
+function timerSnapshot(){
+ if(!data)return;
+ data.planning=data.planning||{items:[],sessions:[]};
+ data.planning.timer={left:timer.left,duration:timer.duration,on:timer.on,endsAt:timer.endsAt,mode:timer.mode,activity:timer.activity,sessionSaved:timer.sessionSaved};
+}
+function persistTimerState(){timerSnapshot();return save();}
+function restoreTimerState(){
+ const saved=data&&data.planning&&data.planning.timer;
+ if(saved&&typeof saved==="object"){
+  timer.duration=Math.max(60,Number(saved.duration)||5400);
+  timer.left=Math.max(0,Math.min(timer.duration,Number(saved.left)||0));
+  timer.mode=saved.mode||"study";timer.activity=saved.activity||"";
+  timer.sessionSaved=!!saved.sessionSaved;timer.on=!!saved.on;timer.endsAt=Number(saved.endsAt)||null;
+ }
+ if(timer.on&&timer.endsAt){
+  timer.left=Math.max(0,Math.ceil((timer.endsAt-Date.now())/1000));
+  if(timer.left<=0){completeTimer();return;}
+  timer.id=setInterval(syncTimerClock,250);
+ }else{timer.on=false;timer.endsAt=null;}
+ updateTimer();
+}
 function msg(t){let e=$("#toast");if(!e)return;e.textContent=t;e.classList.add("show");clearTimeout(e._x);e._x=setTimeout(()=>e.classList.remove("show"),2400)}
 function encode(buf){let b=new Uint8Array(buf),s="";for(let x of b)s+=String.fromCharCode(x);return btoa(s)}function decode(s){let b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 async function derive(p,s){let m=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:s,iterations:310000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
@@ -31,6 +76,7 @@ async function openPanel(){try{
  key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:1000,hash:"SHA-256"},raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
  const v=vault();
  if(v&&v.iv&&v.cipher){data=JSON.parse(await dec({iv:v.iv,cipher:v.cipher}));data.prep=data.prep||{};data.prep.themeNotes=data.prep.themeNotes||{};data.prep.readings=data.prep.readings||[];data.projectPlan=data.projectPlan||{searches:[]};data.projectPlan.searches=data.projectPlan.searches||[];data.planning=data.planning||{items:[],sessions:[]};data.planning.items=Array.isArray(data.planning.items)?data.planning.items:[];data.planning.sessions=Array.isArray(data.planning.sessions)?data.planning.sessions:[]}else{data=fresh();await save()}
+ data.timerSoundEnabled=data.timerSoundEnabled!==false;restoreTimerState();
  $("#appShell").hidden=false;render();
  }catch(err){console.error("Falha ao iniciar PPGCINF:",err);$("#appShell").hidden=false;$("#viewRoot").innerHTML='<section class="card"><h1>Não foi possível abrir o painel</h1><p>O navegador não conseguiu ler os dados locais. Detalhe: <b>'+esc(err&&err.name?err.name:"erro desconhecido")+'</b> — '+esc(err&&err.message?err.message:"sem detalhes")+'</p><p>Se você ainda não cadastrou informações importantes, pode reiniciar o armazenamento deste site. Isso apaga somente os dados locais deste painel neste navegador.</p><button class="btn primary" id="resetLocal">Reiniciar painel</button></section>';const rb=$("#resetLocal");if(rb)rb.addEventListener("click",()=>{if(!confirm("Apagar os dados locais deste painel e começar do zero? Esta ação não pode ser desfeita."))return;try{localStorage.removeItem(KEY);localStorage.removeItem("ppgcinf.autoKey.v1");location.reload()}catch(e){alert("O navegador está bloqueando o armazenamento local. Permita dados do site e recarregue.")}})}}
 async function save(){if(!data||!key)return;let snapshot=JSON.stringify(data);queue=queue.then(async()=>{let x=await enc(snapshot);localStorage.setItem(KEY,JSON.stringify({iv:x.iv,cipher:x.cipher}))});return queue}
@@ -80,25 +126,29 @@ function planningCalendar(){
  // Os cliques nos dias são tratados pelo listener delegado em bindGlobal().
 }
 function planningTimer(){
- $("#viewRoot").innerHTML=planningTabsHtmlUnB()+'<div class="planning-page-intro"><div class="eyebrow">CENTRAL DE FOCO</div><h2>Timer</h2><p class="small">Blocos de concentração, pausas e uma simulação completa da prova escrita.</p></div><section class="card focus-timer"><div class="timer-presets"><button type="button" data-timer-preset="study" class="'+(timer.mode==="study"?"active":"")+'">Estudo · 90 min</button><button type="button" data-timer-preset="short" class="'+(timer.mode==="short"?"active":"")+'">Pausa curta · 15 min</button><button type="button" data-timer-preset="long" class="'+(timer.mode==="long"?"active":"")+'">Pausa longa · 30 min</button><button type="button" data-timer-preset="exam" class="'+(timer.mode==="exam"?"active":"")+'">Prova escrita · 3 h</button></div><div class="focus-clock" id="timerClock">'+timeText()+'</div><p class="focus-status" id="timerStatus">'+(timer.on?"Contagem em andamento":timer.left<timer.duration?"Pausado · tempo preservado":"Pronto para começar")+'</p><div class="focus-settings"><div class="field"><label for="timerMinutes">Duração personalizada (minutos)</label><input id="timerMinutes" type="number" min="1" max="240" value="'+Math.round(timer.duration/60)+'"></div><div class="field"><label for="timerActivity">Atividade (opcional)</label><input id="timerActivity" maxlength="120" value="'+esc(timer.activity||"")+'" placeholder="Ex.: leitura de um artigo, fichamento..."></div></div><div class="buttonrow focus-controls"><button class="primary" id="timerStart" type="button">'+(timer.on?"Em andamento":"Iniciar")+'</button><button class="secondary" id="timerPause" type="button">Pausar</button><button class="secondary" id="timerReset" type="button">Reiniciar</button><button class="secondary" id="timerFinish" type="button">Finalizar e salvar</button></div></section><section class="card mt"><div class="cardhead"><div><h2>Sessões recentes</h2><p class="small">Histórico de tempo concluído pelo Timer.</p></div></div><div class="agenda-items">'+(((data.planning&&data.planning.sessions)||[]).slice().reverse().slice(0,8).map(x=>'<article class="agenda-item"><div class="agenda-item-date">'+fmt(x.date)+'<small>'+Math.round(x.minutes)+' min</small></div><div class="agenda-item-body"><strong>'+esc(x.activity||"Sessão de estudo")+'</strong><p>'+esc(x.modeLabel||"Estudo")+'</p></div></article>').join("")||'<div class="empty">Nenhuma sessão registrada ainda.</div>')+'</div></section>';
+ $("#viewRoot").innerHTML=planningTabsHtmlUnB()+'<div class="planning-page-intro"><div class="eyebrow">CENTRAL DE FOCO</div><h2>Timer</h2><p class="small">Blocos de concentração, pausas e uma simulação completa da prova escrita.</p></div><section class="card focus-timer"><div class="timer-presets"><button type="button" data-timer-preset="study" class="'+(timer.mode==="study"?"active":"")+'">Estudo · 90 min</button><button type="button" data-timer-preset="short" class="'+(timer.mode==="short"?"active":"")+'">Pausa curta · 15 min</button><button type="button" data-timer-preset="long" class="'+(timer.mode==="long"?"active":"")+'">Pausa longa · 30 min</button><button type="button" data-timer-preset="exam" class="'+(timer.mode==="exam"?"active":"")+'">Prova escrita · 3 h</button></div><div class="focus-clock" id="timerClock">'+timeText()+'</div><p class="focus-status" id="timerStatus">'+(timer.on?"Contagem em andamento":timer.left<timer.duration?"Pausado · tempo preservado":"Pronto para começar")+'</p><label class="timer-sound-toggle"><input id="timerSoundToggle" type="checkbox" '+(data.timerSoundEnabled!==false?"checked":"")+'><span><strong>Som do timer</strong><small>Toque ao iniciar e sininhos ao terminar.</small></span></label><div class="focus-settings"><div class="field"><label for="timerMinutes">Duração personalizada (minutos)</label><input id="timerMinutes" type="number" min="1" max="240" value="'+Math.round(timer.duration/60)+'"></div><div class="field"><label for="timerActivity">Atividade (opcional)</label><input id="timerActivity" maxlength="120" value="'+esc(timer.activity||"")+'" placeholder="Ex.: leitura de um artigo, fichamento..."></div></div><div class="buttonrow focus-controls"><button class="primary" id="timerStart" type="button">'+(timer.on?"Em andamento":"Iniciar")+'</button><button class="secondary" id="timerPause" type="button">Pausar</button><button class="secondary" id="timerReset" type="button">Reiniciar</button><button class="secondary" id="timerFinish" type="button">Finalizar e salvar</button></div></section><section class="card mt"><div class="cardhead"><div><h2>Sessões recentes</h2><p class="small">Histórico de tempo concluído pelo Timer.</p></div></div><div class="agenda-items">'+(((data.planning&&data.planning.sessions)||[]).slice().reverse().slice(0,8).map(x=>'<article class="agenda-item"><div class="agenda-item-date">'+fmt(x.date)+'<small>'+Math.round(x.minutes)+' min</small></div><div class="agenda-item-body"><strong>'+esc(x.activity||"Sessão de estudo")+'</strong><p>'+esc(x.modeLabel||"Estudo")+'</p></div></article>').join("")||'<div class="empty">Nenhuma sessão registrada ainda.</div>')+'</div></section>';
+ const soundToggle=$("#timerSoundToggle");if(soundToggle)soundToggle.addEventListener("change",async()=>{data.timerSoundEnabled=soundToggle.checked;await save();msg(soundToggle.checked?"Sons ativados.":"Sons desativados.");});
  const mins=$("#timerMinutes"),activity=$("#timerActivity");
- if(mins)mins.addEventListener("change",()=>{const n=Math.max(1,Math.min(240,Number(mins.value)||90));pause();timer.mode="custom";timer.duration=n*60;timer.left=timer.duration;planningTimer();});
+ if(mins)mins.addEventListener("change",()=>{const n=Math.max(1,Math.min(240,Number(mins.value)||90));pause();timer.mode="custom";timer.duration=n*60;timer.left=timer.duration;timer.sessionSaved=false;timer.endsAt=null;persistTimerState();planningTimer();});
  if(activity)activity.addEventListener("input",()=>{timer.activity=activity.value;});
- $$("[data-timer-preset]").forEach(b=>b.addEventListener("click",()=>{const settings={study:90,short:15,long:30,exam:180},mode=b.dataset.timerPreset;pause();timer.mode=mode;timer.duration=settings[mode]*60;timer.left=timer.duration;planningTimer();}));
+ if(activity)activity.addEventListener("change",()=>persistTimerState());
+ $$("[data-timer-preset]").forEach(b=>b.addEventListener("click",()=>{const settings={study:90,short:15,long:30,exam:180},mode=b.dataset.timerPreset;pause();timer.mode=mode;timer.duration=settings[mode]*60;timer.left=timer.duration;timer.sessionSaved=false;timer.endsAt=null;persistTimerState();planningTimer();}));
  const start=$("#timerStart"),stop=$("#timerPause"),reset=$("#timerReset"),finish=$("#timerFinish");
  if(start)start.addEventListener("click",()=>startTimer());
  if(stop)stop.addEventListener("click",()=>pause());
  if(reset)reset.addEventListener("click",()=>resetTimer());
- if(finish)finish.addEventListener("click",async()=>{pause();await timerSaveSession();timer.left=timer.duration;planningTimer();});
+ if(finish)finish.addEventListener("click",async()=>{if(timer.sessionSaved)return;const hadElapsed=timer.left<timer.duration;if(timer.on)pause();if(hadElapsed&&timer.left>0)playTimerChime("end");await timerSaveSession();timer.left=timer.duration;timer.endsAt=null;timer.on=false;timer.sessionSaved=false;await persistTimerState();planningTimer();});
 }
 async function timerSaveSession(){
+ if(timer.sessionSaved)return;
  const minutes=Math.floor((timer.duration-timer.left)/60);
- if(minutes<1){msg("Sessão inferior a 1 minuto não foi registrada.");return;}
- if(timer.mode==="short"||timer.mode==="long"){msg("Pausas não entram no tempo de estudo.");return;}
+ timer.sessionSaved=true;
+ if(minutes<1){msg("Sessão inferior a 1 minuto não foi registrada.");await persistTimerState();return;}
+ if(timer.mode==="short"||timer.mode==="long"){msg("Pausas não entram no tempo de estudo.");await persistTimerState();return;}
  data.planning=data.planning||{items:[],sessions:[]};data.planning.sessions=data.planning.sessions||[];
  const labels={study:"Estudo",exam:"Simulação da prova",custom:"Sessão personalizada"};
  data.planning.sessions.push({id:"session-"+Date.now(),date:today(),minutes,activity:(timer.activity||"").trim(),mode:timer.mode,modeLabel:labels[timer.mode]||"Estudo"});
- await save();msg(minutes+" min registrados no histórico.");
+ await persistTimerState();msg(minutes+" min registrados no histórico.");
 }
 
 function home(){
@@ -222,7 +272,48 @@ function bindGlobal(){
  $("#backupInput")?.addEventListener("change",restore);
 }
 function timeText(){return [Math.floor(timer.left/3600),Math.floor(timer.left%3600/60),timer.left%60].map(x=>String(x).padStart(2,"0")).join(":")}
-function updateTimer(){if($("#timerClock"))$("#timerClock").textContent=timeText();if($("#timerStatus"))$("#timerStatus").textContent=timer.left===0?"Tempo concluído":timer.on?"Contagem em andamento":timer.left<timer.duration?"Pausado · tempo preservado":"Pronto para começar";if($("#timerStart"))$("#timerStart").textContent=timer.on?"Em andamento":"Iniciar"}
+function updateTimer(){
+ if($("#timerClock"))$("#timerClock").textContent=timeText();
+ if($("#timerStatus"))$("#timerStatus").textContent=timer.left===0?"Tempo concluído":timer.on?"Contagem em andamento":timer.left<timer.duration?"Pausado · tempo preservado":"Pronto para começar";
+ if($("#timerStart"))$("#timerStart").textContent=timer.on?"Em andamento":"Iniciar";
+ if($("#timerFinish"))$("#timerFinish").disabled=timer.sessionSaved||timer.left===0;
+ if($("#timerSoundToggle"))$("#timerSoundToggle").checked=data&&data.timerSoundEnabled!==false;
+}
+function syncTimerClock(){
+ if(!timer.on||!timer.endsAt)return;
+ timer.left=Math.max(0,Math.ceil((timer.endsAt-Date.now())/1000));
+ if(timer.left<=0){completeTimer();return;}
+ updateTimer();
+}
+function completeTimer(){
+ if(!timer.on&&timer.left===0)return;
+ if(timer.id)clearInterval(timer.id);
+ timer.id=null;timer.on=false;timer.endsAt=null;timer.left=0;
+ playTimerChime("end");updateTimer();
+ timerSaveSession();
+}
+function startTimer(){
+ if(timer.on)return;
+ if(timer.left<=0){timer.left=timer.duration;timer.sessionSaved=false;}
+ timer.on=true;timer.endsAt=Date.now()+timer.left*1000;
+ playTimerChime("start");
+ if(timer.id)clearInterval(timer.id);
+ timer.id=setInterval(syncTimerClock,250);
+ updateTimer();persistTimerState();
+}
+function pause(){
+ if(timer.on){
+  timer.left=Math.max(0,Math.ceil((timer.endsAt-Date.now())/1000));
+  if(timer.left===0){completeTimer();return;}
+  if(timer.id)clearInterval(timer.id);
+  timer.id=null;timer.on=false;timer.endsAt=null;updateTimer();persistTimerState();
+ }
+}
+function resetTimer(){
+ pause();if(timer.id)clearInterval(timer.id);
+ timer.id=null;timer.on=false;timer.endsAt=null;timer.left=timer.duration;timer.sessionSaved=false;
+ updateTimer();persistTimerState();
+}
 function startTimer(){if(timer.on)return;if(timer.left<=0)timer.left=timer.duration;timer.on=true;timer.id=setInterval(async()=>{timer.left=Math.max(0,timer.left-1);updateTimer();if(!timer.left){pause();await timerSaveSession();updateTimer();}},1000);updateTimer()}
 function pause(){if(timer.id)clearInterval(timer.id);timer.id=null;timer.on=false;updateTimer()}
 function resetTimer(){pause();timer.left=timer.duration;updateTimer()}
@@ -235,4 +326,6 @@ async function addFiles(list,area){for(let f of Array.from(list||[])){try{let iv
 async function downloadFile(id){try{let f=await getFile(id),plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:decode(f.iv)},key,f.cipher),u=URL.createObjectURL(new Blob([plain],{type:f.type})),a=document.createElement("a");a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){msg("Arquivo não encontrado; confira o backup.")}}
 async function makeBackup(){try{await save();let fs=await allFiles(),b={format:"ppgcinf-backup-enc-v1",keyToken:localStorage.getItem("ppgcinf.autoKey.v1"),vault:localStorage.getItem(KEY),files:fs.map(f=>({id:f.id,name:f.name,type:f.type,size:f.size,iv:f.iv,cipher:encode(f.cipher)}))},u=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="unb-mestrado-dados-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);msg("Dados exportados.")}catch(e){msg("Falha ao exportar dados.")}}
 async function restore(e){let f=e.target.files&&e.target.files[0];if(!f)return;try{let b=JSON.parse(await f.text());if(b.format!=="ppgcinf-backup-enc-v1"||!b.vault||!b.keyToken)throw 0;if(!confirm("Importar este arquivo? Os dados atuais deste painel serão substituídos."))return;localStorage.setItem("ppgcinf.autoKey.v1",b.keyToken);localStorage.setItem(KEY,b.vault);let d=await db();await new Promise((res,rej)=>{let t=d.transaction("files","readwrite"),s=t.objectStore("files");s.clear();(b.files||[]).forEach(x=>s.put({id:x.id,name:x.name,type:x.type,size:x.size,iv:x.iv,cipher:decode(x.cipher).buffer}));t.oncomplete=()=>{d.close();res()};t.onerror=()=>{d.close();rej(t.error)}});key=null;data=null;await openPanel()}catch(err){msg("Arquivo de dados inválido ou danificado.")}finally{e.target.value=""}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&timer.on)syncTimerClock();});
+window.addEventListener("focus",()=>{if(timer.on)syncTimerClock();});
 document.addEventListener("DOMContentLoaded",()=>{try{if(!window.crypto||!crypto.subtle||!window.indexedDB){$("#viewRoot").innerHTML='<section class="card"><h1>Navegador incompatível</h1><p>Este painel exige HTTPS, Web Crypto e IndexedDB.</p></section>';return}bindGlobal();openPanel()}catch(err){console.error("Falha ao iniciar a interface:",err);const root=$("#viewRoot");if(root){root.innerHTML='<section class="card"><h1>Não foi possível carregar o painel</h1><p>'+esc(err&&err.message?err.message:"Erro inesperado")+"</p><p>Seus dados locais não foram apagados. Atualize a página com Ctrl + F5.</p></section>";}}});
