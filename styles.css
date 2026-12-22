@@ -23,3 +23,36 @@ h2{font-size:14px;color:var(--plum2);margin:0;letter-spacing:-.02em}.small{font-
 @media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.main{padding:25px}}
 @media(max-width:820px){.topbar{padding:0 13px;height:67px}.sidebar{top:67px;width:65px;padding:18px 8px}.nav-label,.sidebar-bottom b,.sidebar-bottom small{display:none}.nav{justify-content:center;padding:12px 5px;font-size:0}.nav i{font-size:18px}.sidebar-bottom{padding:9px 0;align-items:center}.main{margin-left:65px;padding:22px 17px}.brand small{display:none}.two-col{grid-template-columns:1fr}}
 @media(max-width:560px){.topbar{height:auto;min-height:65px;flex-wrap:wrap;padding:9px 11px;gap:8px}.top-actions{width:100%;justify-content:space-between}.timer-dock{flex:1;justify-content:space-between}.sidebar{top:112px;width:55px}.main{margin-left:55px;padding:19px 11px}.heading{display:block}.date-chip{display:inline-block;margin-top:10px}h1{font-size:21px}.g4,.g2,.formgrid,.directives{grid-template-columns:1fr}.event{grid-template-columns:44px minmax(0,1fr)}.event .status{grid-column:2;justify-self:start}.timeline-row{grid-template-columns:14px 70px 1fr}.practice{align-items:flex-start;flex-direction:column}}
+
+/* Leitura ampliada e componentes novos */
+body{font-size:16px}
+.brand strong{font-size:16px}.brand small{font-size:12px}
+.nav{font-size:14px}.nav-label{font-size:11px}
+.btn,.btn-small,.secondary,.primary{font-size:13px;padding:10px 13px}
+.timer-dock b{font-size:15px}.timer-dock small{font-size:11px}
+h1{font-size:30px}h2{font-size:18px}h3{font-size:16px}
+.sub{font-size:15px}.eyebrow{font-size:11px}.date-chip{font-size:12px}
+.small,.note{font-size:13px;line-height:1.6}.label{font-size:12px}
+.check strong{font-size:14px;line-height:1.5}.check small{font-size:12px;line-height:1.55}
+.check input{width:18px;height:18px}
+.field label{font-size:13px}.field input,.field select,.field textarea{font-size:14px;padding:11px 12px}
+.status{font-size:11px}.criteria{font-size:13px}.pill{font-size:11px}
+.event strong,.timeline-content strong{font-size:13px}.event p,.timeline-content small{font-size:12px}
+.linecard h3{font-size:14px}.linecard p,.listcard p{font-size:12px}
+.directive b{font-size:12px}.directive small{font-size:11px}
+.practice h3{font-size:16px}.practice p{font-size:12px}
+.file b{font-size:13px}.file small{font-size:11px}
+.toast{font-size:13px}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.calendar-head h2{text-transform:capitalize}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-grid.weekdays{margin-bottom:7px;text-align:center;color:var(--muted);font-size:12px;font-weight:800}
+.cal-cell{min-height:62px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:9px;font-size:14px}
+.cal-cell.blank{border-color:transparent;background:transparent}
+.cal-cell.today{border-color:var(--rose);background:#fcf4f5}
+.cal-cell.selected{background:var(--plum);color:white;border-color:var(--plum)}
+.cal-cell i,.calendar-legend i{width:7px;height:7px;border-radius:50%;background:var(--rose);display:block}
+.cal-cell.selected i{background:white}.calendar-legend{display:flex;gap:18px;align-items:center;margin-top:14px;color:var(--muted);font-size:12px}.calendar-legend span{display:flex;align-items:center;gap:7px}.today-key{border:1px solid var(--rose);border-radius:6px;padding:3px 7px}
+.calendar-event{padding:12px 0;border-bottom:1px solid var(--line)}.calendar-event:last-child{border:0}.calendar-event b{font-size:15px}.calendar-event p{font-size:13px;color:var(--muted);line-height:1.55}
+.theme-study{margin-bottom:14px}.theme-number{font-size:11px;letter-spacing:.12em;font-weight:850;color:var(--rose);margin-bottom:7px}.theme-study>p{font-size:15px;line-height:1.7;color:var(--muted)}.theme-study h3{margin:17px 0 8px;color:var(--plum2)}.theme-study ul{padding-left:22px;margin:8px 0}.theme-study li{font-size:14px;line-height:1.7;margin:6px 0;color:var(--ink)}
+@media(max-width:560px){h1{font-size:25px}.sub{font-size:14px}.cal-cell{min-height:46px;padding:6px;font-size:12px}.calendar-grid{gap:3px}.calendar-head .secondary{padding:8px;font-size:11px}}
