@@ -15,7 +15,7 @@ const THEMES=["Informação como objeto de estudo da Ciência da Informação","
 const REFS=["Albagli (org.) · Fronteiras da ciência da informação (2013)","Araújo · A Ciência da Informação como ciência social (2003)","Belkin · Information concepts for information science (1978)","Bicalho e Oliveira · Multidisciplinaridade e interdisciplinaridade (2011)","Borko · Information science: what is it? (1968)","Capurro e Hjørland · O conceito de informação (2007)","Capurro · Epistemologia e Ciência da Informação (2003)","Farradane · Knowledge, information, and information science (1980)","Frohmann · O caráter social, material e público da informação (2008)","González de Gómez · Bibliotecas, símbolos e algoritmos (2026)","González de Gómez · Ciência, Estado e sociedade (2003)","Ingwersen · Information and information science in context (1992)","Le Coadic · A ciência da informação (2004)","McGarry · O contexto dinâmico da informação (1999)","Marques e Gomes · Ciência da Informação: visões e tendências (2017)","Pinheiro · Mutações na Ciência da Informação (2018)","Pinheiro · Desdobramentos disciplinares e interdisciplinaridade (2006)","Pinheiro (org.) · Ciência da informação, ciências sociais e interdisciplinaridade (1999)","Rabello · Informação materializada e institucionalizada como documento (2019)","Rendón Rojas · Epistemologia da ciência da informação (2012)","Rendón Rojas · Ciencia bibliotecológica y de la información (2008)","Robredo · Da Ciência da Informação revisitada (2003)","Saracevic · Ciência da Informação: origem, evolução e relações (1996)","Smit · A informação na Ciência da Informação (2012)","Tognoli et al. · O papel social da Ciência da Informação (2023)","Wersig · Information science: the study of post modern knowledge usage (1993)"];
 const LINES=[{title:"Produção, socialização e usos da informação e do conhecimento",desc:"Produção, mediação, práticas sociais, circulação, apropriação e usos da informação.",dirs:[["1 · Agentes do Patrimônio, agentes da Informação","Informação, documentos e patrimonialização."],["2 · Escola Cidadã: Educação e Comunicação para a Promoção da saúde do escolar","Educação, comunicação e práticas participativas."],["3 · Ciência aberta e educação popular como práxis","Repositórios, tecnologias sociais e cidadania informacional."],["4 · Produção e pesquisa científica em Ciência da Informação","Métodos de pesquisa em CI, diversidade, arquivos de gênero e memória."],["5 · Usos sociopolíticos da informação, memória e conhecimento","Informação, memória, educação antirracista e relações étnico-raciais."],["6 · Consolidação e Operacionalização do Letramento","Busca, validação e uso crítico da informação."]]},{title:"Gestão, tecnologias e organização da informação e do conhecimento",desc:"Gestão e organização da informação, sistemas, tecnologias, metadados e preservação.",dirs:[["7 · Metadados como infraestrutura para dados abertos e conectados em bibliotecas","Metadados e Linked Open Data."],["8 · Modelos de Aceitação e Uso da Tecnologia em Ecossistemas Sociointeligentes","Apropriação informacional e tecnologias inteligentes."],["9 · Desafios dos metadados na organização e representação","Metadados, modelos conceituais e Linked Data."],["10 · Ontologias aplicadas à organização, interoperabilidade e governança","Ontologias e governança de dados."],["11 · Gestão, mediação e preservação em repositórios digitais","Preservação digital, OAIS e repositórios confiáveis."]]}];
 function fresh(){return {checks:{},timerSoundEnabled:true,attachments:[],research:{title:"",question:"",objective:"",specific:"",justification:"",delimitation:"",method:"",line:"",directions:"",tcc:"",intro:"",literature:"",methodDraft:"",impact:"",results:"",schedule:"",refsDraft:"",works:[],references:[],matrix:[],ideas:[]},memorial:{trajectory:"",transition:"",affirmation:"",prejudice:"",expectations:"",community:"",notes:""},profile:{},prep:{notes:"",oral:"",practices:[],themeNotes:{},readings:[]},projectPlan:{searches:[]},planning:{items:[],sessions:[]}}}
-let data=null,key=null,queue=Promise.resolve(),view="home",planningTab="agenda",sTab="timeline",rTab="theme",pTab="written",calDate=new Date(2027,0,1),calSelected="2027-01-25",timer={left:5400,duration:5400,on:false,id:null,endsAt:null,mode:"study",activity:"",sessionSaved:false};
+let data=null,key=null,editalMonitor=null,queue=Promise.resolve(),view="home",planningTab="agenda",sTab="timeline",rTab="theme",pTab="written",calDate=new Date(2027,0,1),calSelected="2027-01-25",timer={left:5400,duration:5400,on:false,id:null,endsAt:null,mode:"study",activity:"",sessionSaved:false};
 let timerAudioContext=null;
 function getTimerAudioContext(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -151,6 +151,38 @@ async function timerSaveSession(){
  await persistTimerState();msg(minutes+" min registrados no histórico.");
 }
 
+function monitorDate(value){
+ if(!value)return "ainda não realizada";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "data indisponível";
+ return date.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+}
+function updateEditalMonitorBanner(){
+ const box=$("#editalMonitorBanner");if(!box)return;
+ if(!editalMonitor||editalMonitor.checkStatus==="waiting"){
+  box.innerHTML='<section class="monitor-status monitor-waiting"><div><b>Monitoramento do edital configurado</b><p>A primeira conferência automática está pendente. O painel consulta as páginas oficiais duas vezes ao dia.</p></div><a href="https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2" target="_blank" rel="noopener">Abrir edital oficial</a></section>';return;
+ }
+ const change=editalMonitor.latestChange||null;
+ const seen=change&&localStorage.getItem("ppgcinf.edital.seen.v1")===change.id;
+ if(change&&!seen){
+  const changedDoc=!!change.documentChanged;
+  box.innerHTML='<section class="monitor-alert"><div class="monitor-alert-kicker">ATENÇÃO · ALTERAÇÃO DETECTADA</div><h2>O edital ou o cronograma do PPGCINF foi atualizado.</h2><p>'+(changedDoc?'O arquivo do edital em PDF mudou desde a última conferência.':'A página oficial do edital ou a listagem de editais vigentes foi modificada.')+'</p><div class="monitor-alert-meta">Alteração detectada em '+monitorDate(change.detectedAt)+'. Confira o documento original antes de atualizar seu planejamento.</div><div class="monitor-alert-actions"><a class="primary" href="'+esc(change.documentUrl||"https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2")+'" target="_blank" rel="noopener">Conferir edital atualizado</a><a class="secondary" href="'+esc(change.listingUrl||"https://ppgcinf.fci.unb.br/pt/component/k2/itemlist/category/31-vigente")+'" target="_blank" rel="noopener">Ver editais vigentes</a><button type="button" class="monitor-ack" data-edital-ack="'+esc(change.id)+'">Marcar como lida</button></div></section>';return;
+ }
+ if(editalMonitor.checkStatus==="error"){
+  box.innerHTML='<section class="monitor-status monitor-error"><div><b>Não foi possível conferir o edital automaticamente.</b><p>Última tentativa: '+monitorDate(editalMonitor.lastCheckedAt)+'. '+esc(editalMonitor.lastError||"Erro de conexão")+'</p></div><button type="button" data-monitor-refresh>Verificar novamente</button></section>';return;
+ }
+ box.innerHTML='<section class="monitor-status monitor-ok"><div><b>Monitoramento automático ativo</b><p>Última conferência: '+monitorDate(editalMonitor.lastCheckedAt)+'. Nenhuma alteração nova pendente de leitura.</p></div><a href="https://ppgcinf.fci.unb.br/pt/component/k2/item/4949-edital-de-selecao-de-aluno-regular-mestrado-e-doutorado-2027-2" target="_blank" rel="noopener">Consultar edital oficial</a></section>';
+}
+async function loadEditalMonitor(){
+ try{
+  const response=await fetch("monitoramento.json?ts="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw new Error("Resposta HTTP "+response.status);
+  editalMonitor=await response.json();
+ }catch(error){
+  editalMonitor={checkStatus:"error",lastCheckedAt:new Date().toISOString(),lastError:error&&error.message?error.message:"Falha ao ler o estado do monitoramento",latestChange:editalMonitor&&editalMonitor.latestChange||null};
+ }
+ updateEditalMonitorBanner();
+}
 function home(){
 const all=Object.values(TASKS).flat(),done=all.filter(x=>data.checks[x[0]]).length,progress=pct(done,all.length);
 const upcoming=EVENTS.filter(e=>e.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));
@@ -162,7 +194,7 @@ const cards=[
 ["research","Pesquisa","Tema, pergunta, corpus, referências e projeto."],
 ["prep","Preparação","Temas da prova, plano de leitura e avaliações."]
 ];
-let h='<div class="grid metrics">'+
+let h='<div id="editalMonitorBanner"></div><div class="grid metrics">'+
 '<section class="card"><div class="eyebrow">ANDAMENTO GERAL</div><div class="metric-value">'+progress+'%</div><div class="small">'+done+' de '+all.length+' tarefas concluídas</div><div class="bar mt"><span style="width:'+progress+'%"></span></div></section>'+
 '<section class="card"><div class="eyebrow">PRÓXIMO PRAZO</div>'+(next?'<div class="metric-value">'+days(next.date)+'</div><div class="small">dia(s) · '+fmt(next.date)+'</div><h3 class="mt">'+esc(next.title)+'</h3>':'<div class="metric-value">—</div><div class="small">Nenhum prazo futuro listado</div>')+'</section>'+
 '<section class="card"><div class="eyebrow">ETAPAS NO CRONOGRAMA</div><div class="metric-value">'+upcoming.length+'</div><div class="small">marcos futuros cadastrados no edital</div></section>'+
@@ -282,7 +314,7 @@ if(pTab==="practice")h+='<div class="grid g2"><section class="card"><h2>Registra
 $("#viewRoot").innerHTML=h;bindView();updateTimer();updateDeadlineBanner()}
 function updateDeadlineBanner(){const box=$("#deadlineBanner");if(!box)return;const next=EVENTS.filter(e=>e.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];if(!next){box.innerHTML='<span class="deadline-kicker">PRÓXIMO PRAZO</span><b>Consulte o cronograma oficial</b>';return}let extra=next.id==="is1"||next.id==="is2"?'Pedido de isenção: envio até 29/01/2027, às 18h.':next.id==="ins1"||next.id==="ins2"?'Inscrição pelo SIGAA até 05/03/2027, às 23h59.':next.id==="pe"?'Prova presencial: 31/03, às 9h.':next.detail;let d=days(next.date),when=d===0?"É hoje":d===1?"Amanhã":"Em "+d+" dias";box.innerHTML='<span class="deadline-kicker">PRÓXIMO PRAZO · '+when+'</span><b>'+esc(next.title)+' · '+fmt(next.date)+'</b><small>'+esc(extra)+'</small>';}
 function syncMainNav(){document.querySelectorAll("#mainNav .nav").forEach(b=>{const selected=b.dataset.view===view;b.classList.toggle("active",selected);b.setAttribute("aria-current",selected?"page":"false");b.dataset.current=selected?"true":"false"})}
-function render(){if(!data)return;syncMainNav();if(view==="home")home();if(view==="planning")planning();if(view==="selection")selection();if(view==="research")research();if(view==="prep")prep();syncMainNav();updateTimer();updateDeadlineBanner()}
+function render(){if(!data)return;syncMainNav();if(view==="home"){home();updateEditalMonitorBanner();}if(view==="planning")planning();if(view==="selection")selection();if(view==="research")research();if(view==="prep")prep();syncMainNav();updateTimer();updateDeadlineBanner()}
 function bindView(){
 $$("[data-check]").forEach(c=>c.addEventListener("change",async()=>{data.checks[c.dataset.check]=c.checked;await save();render()}));
 $$("[data-field]").forEach(e=>e.addEventListener("change",async()=>{set(data,e.dataset.field,e.value);await save();msg("Salvo no cofre local.")}));
@@ -308,6 +340,8 @@ function bindGlobal(){
  $("#mainNav")?.addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(!b)return;view=b.dataset.view;render();});
  $("#viewRoot")?.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.editalAck){localStorage.setItem("ppgcinf.edital.seen.v1",b.dataset.editalAck);updateEditalMonitorBanner();return;}
+  if(b.dataset.monitorRefresh){loadEditalMonitor();return;}
   if(b.dataset.homeNav){view=b.dataset.homeNav;render();return;}
   if(b.dataset.planningTab){planningTab=b.dataset.planningTab;planning();return;}
   if(b.dataset.planNav){view=b.dataset.planNav;if(b.dataset.planTab){if(view==="selection")sTab=b.dataset.planTab;}render();return;}
@@ -379,4 +413,4 @@ async function makeBackup(){try{await save();let fs=await allFiles(),b={format:"
 async function restore(e){let f=e.target.files&&e.target.files[0];if(!f)return;try{let b=JSON.parse(await f.text());if(b.format!=="ppgcinf-backup-enc-v1"||!b.vault||!b.keyToken)throw 0;if(!confirm("Importar este arquivo? Os dados atuais deste painel serão substituídos."))return;localStorage.setItem("ppgcinf.autoKey.v1",b.keyToken);localStorage.setItem(KEY,b.vault);let d=await db();await new Promise((res,rej)=>{let t=d.transaction("files","readwrite"),s=t.objectStore("files");s.clear();(b.files||[]).forEach(x=>s.put({id:x.id,name:x.name,type:x.type,size:x.size,iv:x.iv,cipher:decode(x.cipher).buffer}));t.oncomplete=()=>{d.close();res()};t.onerror=()=>{d.close();rej(t.error)}});key=null;data=null;await openPanel()}catch(err){msg("Arquivo de dados inválido ou danificado.")}finally{e.target.value=""}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&timer.on)syncTimerClock();});
 window.addEventListener("focus",()=>{if(timer.on)syncTimerClock();});
-document.addEventListener("DOMContentLoaded",()=>{try{if(!window.crypto||!crypto.subtle||!window.indexedDB){$("#viewRoot").innerHTML='<section class="card"><h1>Navegador incompatível</h1><p>Este painel exige HTTPS, Web Crypto e IndexedDB.</p></section>';return}bindGlobal();openPanel()}catch(err){console.error("Falha ao iniciar a interface:",err);const root=$("#viewRoot");if(root){root.innerHTML='<section class="card"><h1>Não foi possível carregar o painel</h1><p>'+esc(err&&err.message?err.message:"Erro inesperado")+"</p><p>Seus dados locais não foram apagados. Atualize a página com Ctrl + F5.</p></section>";}}});
+document.addEventListener("DOMContentLoaded",()=>{try{if(!window.crypto||!crypto.subtle||!window.indexedDB){$("#viewRoot").innerHTML='<section class="card"><h1>Navegador incompatível</h1><p>Este painel exige HTTPS, Web Crypto e IndexedDB.</p></section>';return}bindGlobal();openPanel();loadEditalMonitor()}catch(err){console.error("Falha ao iniciar a interface:",err);const root=$("#viewRoot");if(root){root.innerHTML='<section class="card"><h1>Não foi possível carregar o painel</h1><p>'+esc(err&&err.message?err.message:"Erro inesperado")+"</p><p>Seus dados locais não foram apagados. Atualize a página com Ctrl + F5.</p></section>";}}});
