@@ -253,7 +253,7 @@ function exportThemeDoc(){
  ].filter(x=>String(x[1]||"").trim());
  const blocks=fields.length?fields.map(([label,value])=>'<section><h2>'+esc(label)+'</h2><p>'+esc(value)+'</p></section>').join(""):'<p>Nenhum texto foi preenchido nesta seção.</p>';
  const html='<!doctype html><html><head><meta charset="utf-8"><title>Tema e pergunta</title><style>body{font-family:Arial,sans-serif;color:#222;line-height:1.55;margin:2.5cm}h1{font-size:20pt;margin-bottom:4pt}h2{font-size:12pt;margin:18pt 0 4pt}p{font-size:11pt;white-space:pre-wrap;margin:0}section{page-break-inside:avoid}.meta{color:#666;font-size:9pt;margin-bottom:24pt}</style></head><body><h1>Tema e pergunta</h1><p class="meta">Rascunho de pesquisa · PPGCINF/UnB 2027</p>'+blocks+'</body></html>';
- const blob=new Blob(["\\ufeff",html],{type:"application/msword;charset=utf-8"});
+ const blob=new Blob(["\ufeff",html],{type:"application/msword;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="tema-e-pergunta-"+today()+".doc";
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -360,7 +360,7 @@ function render(){if(!data)return;syncMainNav();if(view==="home"){home();updateE
 function bindView(){
 $("#exportThemeDoc")?.addEventListener("click",exportThemeDoc);
 $("[data-check]").forEach(c=>c.addEventListener("change",async()=>{data.checks[c.dataset.check]=c.checked;await save();render()}));
-$("[data-field]").forEach(e=>{
+$$("[data-field]").forEach(e=>{
  const commit=async()=>{clearTimeout(e._saveTimer);set(data,e.dataset.field,e.value);await save();msg("Salvo no cofre local.");};
  e.addEventListener("input",()=>{
   set(data,e.dataset.field,e.value);setSaveIndicator("Alterações pendentes","pending");
