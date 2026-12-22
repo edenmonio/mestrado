@@ -620,53 +620,28 @@ function readingPage(){
 }
 
 function notebookFreePage(){
- const notes=data.prep.notebook||[],active=data.prep.notebookActive||"",idx=notes.findIndex(x=>x.id===active),isNew=idx<0;
- let h='<section class="card notebook-card"><div class="cardhead"><div><h2>Anotações livres</h2><p class="small">Um espaço livre para ideias, conexões, argumentos, dúvidas e reflexões que não pertençam a um tema ou fichamento específico.</p></div></div><div class="notebook-tabs"><button type="button" class="notebook-tab" data-notebook-section="reading">Plano de leitura</button><button type="button" class="notebook-tab" data-notebook-section="written">Prova escrita</button><button type="button" class="notebook-tab" data-notebook-section="oral">Prova oral</button><button type="button" class="notebook-tab" data-notebook-section="fichamentos">Fichamentos</button><button type="button" class="notebook-tab active" data-notebook-section="free">Anotações livres</button></div><div class="notebook-tabs">';
- h+='<button type="button" class="notebook-tab '+(isNew?'active':'')+'" data-prep-note-new>+ Nova anotação</button>';
- h+=notes.map((n,i)=>'<button type="button" class="notebook-tab notebook-bubble '+(n.id===active?'active':'')+'" data-prep-note-select="'+esc(n.id)+'"><span class="note-bubble-check">✓</span><span class="note-bubble-title">'+esc(n.title||('Anotação '+(i+1)))+'</span></button>').join("");
- h+='</div>';
- if(isNew){const draft=data.prep.notebookDraft||{title:"",body:""};h+='<form id="prepNoteForm" class="notebook-editor"><label class="field"><span>Título da anotação</span><input id="prepNoteTitle" maxlength="90" placeholder="Ex.: relações entre autores, ideias gerais..." value="'+esc(draft.title||"")+'"></label><label class="field"><span>Escreva livremente</span><textarea id="prepNoteBody" class="large notebook-writing" placeholder="Este espaço é seu: escreva suas ideias, conexões, argumentos, dúvidas, reflexões ou qualquer coisa que queira desenvolver...">'+esc(draft.body||"")+'</textarea></label><div class="buttonrow"><button class="btn primary" type="submit">Salvar anotação</button></div></form>';}
- else{const n=notes[idx];h+='<div class="notebook-editor"><label class="field"><span>Título</span><input data-field="prep.notebook.'+idx+'.title" maxlength="90" value="'+esc(n.title||"")+'"></label><label class="field"><span>Texto</span><textarea class="large notebook-writing" data-field="prep.notebook.'+idx+'.body" placeholder="Escreva livremente...">'+esc(n.body||"")+'</textarea></label><div class="buttonrow"><span class="small">Você pode salvar quando terminar de editar.</span><button type="button" class="btn primary" data-prep-save>Salvar</button><button type="button" class="btn-small danger" data-prep-note-delete="'+esc(n.id)+'">Excluir anotação</button></div></div>';}
- h+='</section>';if(notes.length)h+='<p class="small notebook-count">'+notes.length+' anotação(ões) salva(s) neste navegador.</p>';return h;
+ return cadernoArchiveSection("free","Anotações livres","Registros livres concluídos e guardados para consulta.","Ainda não há anotações livres arquivadas. Use Anotações livres para escrever e salvar.");
 }
+
 function notebookReadingPage(){
- const rows=data.prep.readings||[];
- let h='<section class="card notebook-library-section"><div class="cardhead"><div><h2>Plano de leitura</h2><p class="small">Anotações vinculadas a cada sessão e ao texto que você estava lendo. Edite aqui ou no Plano de leitura: é o mesmo registro.</p></div><button type="button" class="btn secondary" data-prep-tab="reading">Ir ao Plano de leitura</button></div>';
- if(!rows.length)return h+'<div class="empty">Ainda não há sessões registradas. Quando você adicionar uma leitura no Plano de leitura, o espaço de anotações aparecerá aqui.</div></section>';
- h+=rows.map((r,i)=>'<article class="listcard"><b>'+esc(r.title||"Texto sem título")+'</b><p>'+(r.date?esc(r.date)+" · ":"")+"páginas "+esc(r.start||"—")+"–"+esc(r.end||"—")+'</p><label class="field reading-note-field"><span>Anotações desta sessão</span><textarea class="notebook-writing" data-field="prep.readings.'+i+'.notes" placeholder="Ideias, conceitos, citações, dúvidas e relações com outros textos...">'+esc(r.notes||"")+'</textarea></label><p class="small">Origem: Preparação → Plano de leitura</p></article>').join("");
- return h+'</section>';
+ return cadernoArchiveSection("reading","Plano de leitura","Anotações finalizadas, vinculadas ao texto e à sessão de leitura de origem.","Ainda não há anotações arquivadas. Escreva no Plano de leitura e use Salvar no Caderno.");
 }
+
 function notebookWrittenPage(){
- const themes=["Informação como objeto de estudo da Ciência da Informação","Ciência da Informação: perspectivas epistemológicas e dimensões sociais","Interdisciplinaridade na Ciência da Informação"];
- const active=Math.max(0,Math.min(2,Number(prepThemeActive)||0));
- let h='<section class="card notebook-library-section"><div class="cardhead"><div><h2>Prova escrita</h2><p class="small">Cada anotação permanece vinculada ao tema e ao campo em que foi escrita. O conteúdo é compartilhado com a aba Prova escrita.</p></div><button type="button" class="btn secondary" data-prep-tab="written">Ir à Prova escrita</button></div><div class="notebook-tabs">';
- h+=themes.map((t,i)=>'<button type="button" class="notebook-tab '+(i===active?"active":"")+'" data-notebook-theme="'+i+'">Tema '+(i+1)+'</button>').join("");
- h+='</div><div class="notebook-editor"><h3>'+esc(themes[active])+'</h3><label class="field"><span>Meu resumo, conceitos e relações entre autores</span><textarea class="large notebook-writing" data-field="prep.themeNotes.'+active+'" placeholder="Resumo, conceitos, citações, exemplos, relações e divergências entre autores...">'+esc((data.prep.themeNotes||{})[active]||"")+'</textarea></label><p class="small">Origem: Prova escrita → Tema '+(active+1)+'.</p></div></section>';
- h+='<section class="card mt"><h2>Anotações gerais da prova escrita</h2><p class="small">Reflexões que não pertencem exclusivamente a um dos três temas.</p><label class="field"><span>Meu espaço de escrita geral</span><textarea class="large notebook-writing" data-field="prep.notes" placeholder="Argumentos transversais, estrutura de resposta, dúvidas e pontos para revisar...">'+esc(data.prep.notes||"")+'</textarea></label><p class="small">Origem: Prova escrita → Meu espaço de escrita.</p></section>';
- return h;
+ return cadernoArchiveSection("written","Prova escrita","Resumos e textos concluídos, organizados pela etiqueta do tema correspondente.","Ainda não há textos arquivados. Escreva em Prova escrita e salve cada tema no Caderno.");
 }
+
 function oralNotesPage(){
  const draft=data.prep.oralNotesDraft||{title:"",body:""};
  return '<section class="card notebook-editor oral-notes-card"><div class="cardhead"><div><h2>Preparar anotações para a prova oral</h2><p class="small">Escreva um registro por assunto, com os pontos em linhas separadas. Ao salvar, ele sai daqui e fica arquivado em Caderno → Prova oral.</p></div></div><form id="prepOralNoteForm"><label class="field"><span>Assunto / título</span><input id="prepOralNoteTitle" maxlength="120" required placeholder="Ex.: justificativa e relevância" value="'+esc(draft.title||"")+'"></label><label class="field"><span>Minhas anotações em tópicos</span><textarea id="prepOralNoteBody" class="large notebook-writing" required placeholder="• Ideia principal&#10;• Argumento ou referência que sustenta a ideia&#10;• Exemplo ou possível pergunta da banca">'+esc(draft.body||"")+'</textarea></label><div class="buttonrow"><span class="small">Cada salvamento cria um registro organizado no Caderno.</span><button class="btn primary" type="submit">Salvar no Caderno</button></div></form></section>';
 }
 function notebookFichamentosPage(){
- const notes=data.prep.fichamentos||[],active=data.prep.fichamentosActive||"",idx=notes.findIndex(x=>x.id===active),isNew=idx<0;
- let h='<section class="card notebook-card"><div class="cardhead"><div><h2>Fichamentos</h2><p class="small">Cada fichamento fica em uma aba própria, com referência e anotações.</p></div></div><div class="notebook-tabs"><button type="button" class="notebook-tab '+(isNew?'active':'')+'" data-prep-ficha-new>+ Novo fichamento</button>';
- h+=notes.map((n,i)=>'<button type="button" class="notebook-tab notebook-bubble '+(n.id===active?'active':'')+'" data-prep-ficha-select="'+esc(n.id)+'"><span class="note-bubble-check">✓</span><span class="note-bubble-title">'+esc(n.title||("Fichamento "+(i+1)))+'</span></button>').join("");
- h+='</div>';
- if(isNew){
-  const draft=data.prep.fichamentosDraft||{title:"",reference:"",body:""};
-  h+='<form id="prepFichaForm" class="notebook-editor"><label class="field"><span>Nome do fichamento</span><input id="prepFichaTitle" maxlength="120" required placeholder="Ex.: O conceito de informação" value="'+esc(draft.title||"")+'"></label><label class="field"><span>Referência bibliográfica</span><input id="prepFichaReference" maxlength="400" placeholder="Autor. Título. Ano..." value="'+esc(draft.reference||"")+'"></label><label class="field"><span>Fichamento / suas anotações</span><textarea id="prepFichaBody" class="large notebook-writing" placeholder="Ideias centrais, conceitos, argumentos, citações com páginas, comentários e relações com outros textos...">'+esc(draft.body||"")+'</textarea></label><div class="buttonrow"><button class="btn primary" type="submit">Salvar fichamento</button></div></form>';
- }else{
-  const n=notes[idx];
-  h+='<div class="notebook-editor"><label class="field"><span>Nome do fichamento</span><input data-field="prep.fichamentos.'+idx+'.title" maxlength="120" value="'+esc(n.title||"")+'"></label><label class="field"><span>Referência bibliográfica</span><input data-field="prep.fichamentos.'+idx+'.reference" maxlength="400" value="'+esc(n.reference||"")+'"></label><label class="field"><span>Fichamento / suas anotações</span><textarea class="large notebook-writing" data-field="prep.fichamentos.'+idx+'.body" placeholder="Escreva seu fichamento...">'+esc(n.body||"")+'</textarea></label><div class="buttonrow"><span class="small">Você pode salvar quando terminar de editar.</span><button type="button" class="btn primary" data-prep-save>Salvar</button><button type="button" class="btn-small danger" data-prep-ficha-delete="'+esc(n.id)+'">Excluir fichamento</button></div></div>';
- }
- if(notes.length)h+='<p class="small notebook-count">'+notes.length+' fichamento(s) salvo(s) neste navegador.</p>';
- return h+'</section>';
+ return cadernoArchiveSection("fichamentos","Fichamentos","Fichamentos prontos, com referência bibliográfica e conteúdo preservados.","Ainda não há fichamentos arquivados. Use a aba Fichamentos para escrever e salvar.");
 }
+
 function notebookPage(){
  const section=prepNotebookSection||"reading";
- let h='<section class="card notebook-card"><div class="cardhead"><div><h2>Biblioteca de estudos</h2><p class="small">Tudo o que você escreve durante a preparação, reunido por origem. Os campos são os mesmos das abas de estudo, então não há cópias para sincronizar.</p></div></div><div class="notebook-tabs">';
+ let h='<section class="card notebook-card"><div class="cardhead"><div><h2>Biblioteca de estudos</h2><p class="small">Este é o arquivo do que já foi escrito e salvo nas áreas de preparação. Aqui você consulta e organiza os registros; a escrita acontece nas abas de origem.</p></div></div><div class="notebook-tabs">';
  h+='<button type="button" class="notebook-tab '+(section==="reading"?"active":"")+'" data-notebook-section="reading">Plano de leitura</button>';
  h+='<button type="button" class="notebook-tab '+(section==="written"?"active":"")+'" data-notebook-section="written">Prova escrita</button>';
  h+='<button type="button" class="notebook-tab '+(section==="oral"?"active":"")+'" data-notebook-section="oral">Prova oral</button>';
@@ -674,10 +649,19 @@ function notebookPage(){
  h+='<button type="button" class="notebook-tab '+(section==="free"?"active":"")+'" data-notebook-section="free">Anotações livres</button></div></section>';
  if(section==="reading")h+=notebookReadingPage();
  else if(section==="written")h+=notebookWrittenPage();
- else if(section==="oral")h+=oralNotesPage(true);
+ else if(section==="oral")h+=notebookOralPage();
  else if(section==="fichamentos")h+=notebookFichamentosPage();
  else h+=notebookFreePage();
  return h;
+}
+
+function prepFichamentosPage(){
+ const draft=data.prep.fichamentosDraft||{title:"",reference:"",body:""};
+ return '<section class="card notebook-editor"><div class="cardhead"><div><h2>Fichamentos</h2><p class="small">Escreva aqui. Ao salvar, o fichamento sai desta página e passa a integrar o Caderno, organizado com seu título e sua referência bibliográfica.</p></div></div><form id="prepFichaForm"><label class="field"><span>Nome do fichamento</span><input id="prepFichaTitle" maxlength="120" required placeholder="Ex.: O conceito de informação" value="'+esc(draft.title||"")+'"></label><label class="field"><span>Referência bibliográfica</span><input id="prepFichaReference" maxlength="400" placeholder="Autor. Título. Ano..." value="'+esc(draft.reference||"")+'"></label><label class="field"><span>Fichamento / suas anotações</span><textarea id="prepFichaBody" class="large notebook-writing" required placeholder="Ideias centrais, conceitos, argumentos, citações com páginas, comentários e relações com outros textos...">'+esc(draft.body||"")+'</textarea></label><div class="buttonrow"><span class="small">Um fichamento salvo deixa de aparecer neste formulário.</span><button class="btn primary" type="submit">Salvar no Caderno</button></div></form></section>';
+}
+function prepFreeNotesPage(){
+ const draft=data.prep.notebookDraft||{title:"",body:""};
+ return '<section class="card notebook-editor"><div class="cardhead"><div><h2>Anotações livres</h2><p class="small">Use somente para ideias que não tenham um campo próprio nas outras áreas. Ao salvar, elas ficam arquivadas no Caderno.</p></div></div><form id="prepNoteForm"><label class="field"><span>Título da anotação</span><input id="prepNoteTitle" maxlength="90" placeholder="Ex.: relação entre autores, pergunta para investigar..." value="'+esc(draft.title||"")+'"></label><label class="field"><span>Escreva livremente</span><textarea id="prepNoteBody" class="large notebook-writing" placeholder="Este espaço é para ideias, conexões, dúvidas e reflexões sem seção própria...">'+esc(draft.body||"")+'</textarea></label><div class="buttonrow"><span class="small">Depois de salvar, o texto fica somente no Caderno.</span><button class="btn primary" type="submit">Salvar no Caderno</button></div></form></section>';
 }
 function prepInformationPage(){
  const groups=[
