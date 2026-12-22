@@ -61,7 +61,7 @@ h+='<div class="grid g3 mt">'+cards.map(x=>'<section class="card"><h2>'+x[1]+'</
 h+='<section class="card mt"><div class="cardhead"><div><h2>Próximos marcos</h2><p class="small">Datas do cronograma do edital; confirme eventuais atualizações oficiais.</p></div><span class="pill rose">2027</span></div><div class="timeline">'+upcoming.map(e=>'<div class="timeline-row"><div class="dot"></div><div class="timeline-date">'+fmt(e.date)+'</div><div class="timeline-content"><strong>'+esc(e.title)+'</strong><small>'+esc(e.detail)+'</small>'+status(e)+'</div></div>').join("")+'</div><button class="secondary mt" data-home-nav="selection">Ver cronograma completo</button></section>';
 h+='<section class="card mt"><h2>Comece por aqui</h2><p class="small">Uma ordem prática para colocar a candidatura em movimento:</p><ol><li>Conferir os prazos de isenção e inscrição.</li><li>Reunir documentos e revisar o Currículo Lattes.</li><li>Escolher a linha e delimitar o projeto de pesquisa.</li><li>Organizar a leitura dos textos do edital e treinar a prova escrita.</li><li>Planejar a proficiência em inglês e a prova oral.</li></ol></section>';
 $("#viewRoot").innerHTML=h;
-$("[data-home-nav]").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.homeNav;render()}));
+$$("[data-home-nav]").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.homeNav;render()}));
 }
 function selection(){let items=[["timeline","Prazos"],["application","Inscrição"],["waiver","Isenção"],["trans","Ações afirmativas trans"],["lattes","Lattes"],["proficiency","Proficiência"],["documents","Documentos"]],h=head("PROCESSO SELETIVO","Seleção PPGCINF · UnB","Prazos, documentos, cotas, Lattes e proficiência organizados por etapa.")+tabs(items,sTab,"selection-tab");
 if(sTab==="timeline")h+=timeline();
@@ -112,9 +112,9 @@ $$("[data-check]").forEach(c=>c.addEventListener("change",async()=>{data.checks[
 $$("[data-field]").forEach(e=>e.addEventListener("change",async()=>{set(data,e.dataset.field,e.value);await save();msg("Salvo no cofre local.")}));
 $$("[data-selection-tab]").forEach(b=>b.addEventListener("click",()=>{sTab=b.dataset.selectionTab;selection()}));
 $$("[data-research-tab]").forEach(b=>b.addEventListener("click",()=>{rTab=b.dataset.researchTab;research()}));
-$("[data-prep-tab]").forEach(b=>b.addEventListener("click",()=>{pTab=b.dataset.prepTab;prep()}));
+$$("[data-prep-tab]").forEach(b=>b.addEventListener("click",()=>{pTab=b.dataset.prepTab;prep()}));
 $("#calPrev")?.addEventListener("click",()=>{calDate=new Date(calDate.getFullYear(),calDate.getMonth()-1,1);prep()});$("#calNext")?.addEventListener("click",()=>{calDate=new Date(calDate.getFullYear(),calDate.getMonth()+1,1);prep()});
-$("[data-cal-day]").forEach(b=>b.addEventListener("click",()=>{calSelected=b.dataset.calDay;prep()}));
+$$("[data-cal-day]").forEach(b=>b.addEventListener("click",()=>{calSelected=b.dataset.calDay;prep()}));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.go;if(b.dataset.sub){if(view==="selection")sTab=b.dataset.sub;if(view==="prep")pTab=b.dataset.sub}render()}));
 const form=(id,arr,fn)=>{let f=$("#"+id);if(f)f.addEventListener("submit",async e=>{e.preventDefault();arr.push(Object.fromEntries(new FormData(f).entries()));await save();fn();msg("Registro salvo.")})};
 form("workForm",data.research.works,research);form("refForm",data.research.references,research);
