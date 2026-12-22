@@ -1334,3 +1334,56 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
     grid-template-columns:1fr;
   }
 }
+
+
+/* Escala de leitura da UnB: ligeiramente mais compacta e próxima do IFG */
+#appShell #viewRoot{
+  font-size:15px;
+  line-height:1.55;
+}
+#appShell #viewRoot p,
+#appShell #viewRoot li{
+  font-size:15px;
+  line-height:1.55;
+}
+#appShell #viewRoot .small,
+#appShell #viewRoot .note,
+#appShell #viewRoot .info,
+#appShell #viewRoot .linecard p,
+#appShell #viewRoot .listcard p,
+#appShell #viewRoot .privacy,
+#appShell #viewRoot .project-save-note{
+  font-size:12px;
+  line-height:1.55;
+}
+#appShell #viewRoot h3{
+  font-size:15px;
+  line-height:1.4;
+}
+#appShell #viewRoot .linecard h3,
+#appShell #viewRoot .listcard h3{
+  font-size:14px;
+  line-height:1.4;
+}
+#appShell #viewRoot .field label{
+  font-size:12px;
+  line-height:1.4;
+}
+#appShell #viewRoot .field input,
+#appShell #viewRoot .field select,
+#appShell #viewRoot .field textarea{
+  font-size:13px;
+  line-height:1.5;
+}
+#appShell #viewRoot .check{
+  font-size:13px;
+  line-height:1.45;
+}
+#appShell #viewRoot .check strong{
+  font-size:13px;
+  line-height:1.45;
+}
+#appShell #viewRoot .check small{
+  font-size:11px;
+  line-height:1.5;
+}
