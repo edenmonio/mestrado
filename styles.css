@@ -646,16 +646,16 @@ body{
 .deadline-banner b{color:#fff}
 .deadline-banner small{color:#b8c9ce}
 
-/* Correção pontual: lembrete e lista de próximas ações */
+/* Correção pontual: lembrete na paleta roxa da UnB e próximas ações */
 #appShell .topbar .top-actions #deadlineBanner{
-  background:#1d3c49 !important;
-  border:1px solid #46616b !important;
-  border-left:3px solid #a9d5c5 !important;
+  background:var(--plum2) !important;
+  border:1px solid #715d7c !important;
+  border-left:3px solid var(--rose) !important;
   border-radius:10px !important;
   color:#fff !important;
 }
-#appShell .topbar .top-actions #deadlineBanner .deadline-kicker{color:#a9d5c5 !important}
+#appShell .topbar .top-actions #deadlineBanner .deadline-kicker{color:#e2c5d0 !important}
 #appShell .topbar .top-actions #deadlineBanner b{color:#fff !important}
-#appShell .topbar .top-actions #deadlineBanner small{color:#b8c9ce !important}
+#appShell .topbar .top-actions #deadlineBanner small{color:#e4dce8 !important}
 #appShell #viewRoot .action-timeline .timeline-row{grid-template-columns:15px minmax(0,1fr) !important}
 #appShell #viewRoot .action-timeline .timeline-content{min-width:0;grid-column:2;overflow-wrap:anywhere}
