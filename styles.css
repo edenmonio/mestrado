@@ -175,73 +175,102 @@ header.topbar{
 #mainNav .nav.active{font-weight:800 !important}
 
 
-/* Marca e título do cabeçalho: mesma tipografia e proporções do IFG */
-#appShell .topbar .brand{
+/* Cabeçalho: mesma fonte, hierarquia e dimensões do IFG; identidade roxa preservada */
+#appShell > header.topbar .brand{
+  display:flex !important;
+  align-items:center !important;
+  gap:11px !important;
+  color:#fff !important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:14px !important;
+  font-weight:750 !important;
+  line-height:1.2 !important;
+  letter-spacing:0 !important;
+  text-decoration:none !important;
+}
+#appShell > header.topbar .brand > div:last-child{
+  color:#fff !important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:14px !important;
+  font-weight:750 !important;
+  line-height:1.2 !important;
+  letter-spacing:0 !important;
+  white-space:nowrap !important;
+  margin:0 !important;
+}
+#appShell > header.topbar .brand > div:last-child small{
+  display:inline !important;
+  color:#ded3e5 !important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:11px !important;
+  font-weight:600 !important;
+  line-height:1.2 !important;
+  letter-spacing:.08em !important;
+  white-space:nowrap !important;
+  margin:0 0 0 2px !important;
+}
+#appShell > header.topbar .brand-mark{
+  width:38px !important;
+  height:38px !important;
+  flex:0 0 38px !important;
+  border-radius:12px !important;
+  display:grid !important;
+  place-items:center !important;
+  background:#e9e0ee !important;
+  color:#493452 !important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  font-size:13px !important;
+  font-style:normal !important;
+  font-weight:900 !important;
+  line-height:1 !important;
+  letter-spacing:0 !important;
+}
+
+/* Rodapé DADOS LOCAIS: mesma hierarquia, espaçamentos e texto do IFG */
+.sidebar-foot{
+  margin-top:auto;
+  padding:16px 10px 0;
+  border-top:1px solid var(--line);
+  color:#8a7d91;
+  font-size:12px;
+  line-height:1.5;
+}
+.sidebar-foot-heading{
   display:flex;
   align-items:center;
-  gap:11px;
-  color:#fff;
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  font-size:14px;
-  font-weight:750;
-  line-height:1.2;
-  letter-spacing:0;
-  text-decoration:none;
+  gap:6px;
+  color:#66536f;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.1em;
+  margin-bottom:8px;
 }
-#appShell .topbar .brand > div:last-child{
-  color:#fff;
-  font-size:14px;
-  font-weight:750;
-  line-height:1.2;
-  letter-spacing:0;
-  white-space:nowrap;
-}
-#appShell .topbar .brand small{
-  display:inline;
-  color:#d9cce2;
-  font-size:11px;
-  font-weight:600;
-  line-height:1.2;
-  letter-spacing:.08em;
+.sidebar-foot-heading .side-dot{
+  display:inline-block;
+  width:7px;
+  height:7px;
   margin:0;
+  flex:0 0 7px;
+  background:#9a78a8;
 }
-#appShell .topbar .brand-mark{
-  width:38px;
-  height:38px;
-  flex:0 0 38px;
-  border-radius:12px;
-  display:grid;
-  place-items:center;
-  background:#e9e0ee;
-  color:#493452;
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  font-size:13px;
-  font-style:normal;
-  font-weight:900;
-  line-height:1;
-  letter-spacing:0;
+.sidebar-foot p{
+  margin:6px 0 0;
+  color:#827587;
+  font-size:11px;
+  line-height:1.55;
 }
-@media(max-width:820px){
-  #appShell .topbar .brand small{display:inline}
-  #appShell .topbar .brand > div:last-child{font-size:13px}
-}
-@media(max-width:560px){
-  #appShell .topbar .brand > div:last-child{font-size:12px}
-  #appShell .topbar .brand small{font-size:10px}
-}
-
-
-/* Rodapé DADOS LOCAIS padronizado com o painel IFG, em identidade roxa */
-.sidebar-foot{margin-top:auto;padding:16px 10px 0;color:#8a7d91;font-size:12px;line-height:1.5;border-top:1px solid var(--line)}
-.sidebar-foot-heading{display:flex;align-items:center;gap:6px;color:#66536f;font-size:10px;font-weight:850;letter-spacing:.1em;margin-bottom:8px}
-.sidebar-foot-heading .side-dot{display:inline-block;width:7px;height:7px;margin:0;flex:0 0 7px;background:#9a78a8;border-radius:50%}
-.sidebar-foot p{margin:6px 0 0;color:#827587;font-size:11px;line-height:1.55}
 .sidebar-foot strong{color:#66536f;font-weight:750}
-@media(max-width:820px){.sidebar-foot{display:block!important;margin-top:14px;padding:12px 4px 0;border-top:1px solid var(--line)}.sidebar-foot p{display:none}}
-@media(max-width:650px){.sidebar-foot{display:none!important}}
 
-/* Marca do cabeçalho igual ao padrão tipográfico do IFG */
-.topbar .brand{display:flex;align-items:center;gap:11px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:750;letter-spacing:.03em}
-.topbar .brand > div:last-child{font-size:14px;font-weight:750;line-height:1.2;white-space:nowrap}
-.topbar .brand > div:last-child small{display:inline;font-size:10px;font-weight:600;color:#a9bdc6;letter-spacing:.12em;margin:0 0 0 2px;line-height:1.2}
-.topbar .brand-mark{width:34px;height:34px;border-radius:10px;font:900 12px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;flex:0 0 34px}
+/* Mesmo comportamento responsivo do rodapé no IFG */
+@media(max-width:820px){
+  .sidebar-foot{
+    display:block !important;
+    margin-top:14px;
+    padding:12px 4px 0;
+    border-top:1px solid var(--line);
+  }
+  .sidebar-foot p{display:none}
+}
+@media(max-width:650px){
+  .sidebar-foot{display:none !important}
+}
