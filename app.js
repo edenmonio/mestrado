@@ -79,7 +79,27 @@ async function openPanel(){try{
  data.timerSoundEnabled=data.timerSoundEnabled!==false;restoreTimerState();
  $("#appShell").hidden=false;render();
  }catch(err){console.error("Falha ao iniciar PPGCINF:",err);$("#appShell").hidden=false;$("#viewRoot").innerHTML='<section class="card"><h1>Não foi possível abrir o painel</h1><p>O navegador não conseguiu ler os dados locais. Detalhe: <b>'+esc(err&&err.name?err.name:"erro desconhecido")+'</b> — '+esc(err&&err.message?err.message:"sem detalhes")+'</p><p>Se você ainda não cadastrou informações importantes, pode reiniciar o armazenamento deste site. Isso apaga somente os dados locais deste painel neste navegador.</p><button class="btn primary" id="resetLocal">Reiniciar painel</button></section>';const rb=$("#resetLocal");if(rb)rb.addEventListener("click",()=>{if(!confirm("Apagar os dados locais deste painel e começar do zero? Esta ação não pode ser desfeita."))return;try{localStorage.removeItem(KEY);localStorage.removeItem("ppgcinf.autoKey.v1");location.reload()}catch(e){alert("O navegador está bloqueando o armazenamento local. Permita dados do site e recarregue.")}})}}
-async function save(){if(!data||!key)return;let snapshot=JSON.stringify(data);queue=queue.then(async()=>{let x=await enc(snapshot);localStorage.setItem(KEY,JSON.stringify({iv:x.iv,cipher:x.cipher}))});return queue}
+let saveVersion=0;
+function setSaveIndicator(label,state){
+ const el=$("#saveIndicator");if(!el)return;
+ el.textContent=label;el.className="save-indicator"+(state?" "+state:"");
+}
+async function save(){
+ if(!data||!key)return;
+ const snapshot=JSON.stringify(data),version=++saveVersion;
+ setSaveIndicator("Salvando…","saving");
+ queue=queue.catch(()=>{}).then(async()=>{
+  const encrypted=await enc(snapshot);
+  localStorage.setItem(KEY,JSON.stringify({iv:encrypted.iv,cipher:encrypted.cipher}));
+ });
+ try{
+  await queue;
+  if(version===saveVersion)setSaveIndicator("Salvo neste navegador","saved");
+ }catch(error){
+  if(version===saveVersion)setSaveIndicator("Falha ao salvar","error");
+  throw error;
+ }
+}
 function set(obj,path,val){let p=path.split("."),o=obj;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=val}
 function tabs(items,active,attr){let cls=attr==="research-tab"?"subnav research-subnav":"subnav";return '<div class="'+cls+'">'+items.map(x=>'<button class="'+(x[0]===active?"active":"")+'" data-'+attr+'="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>'}
 function checks(items){return '<div class="checklist">'+items.map(x=>'<label class="check '+(data.checks[x[0]]?"done":"")+'"><input type="checkbox" data-check="'+x[0]+'" '+(data.checks[x[0]]?"checked":"")+'><span><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+'</small></span></label>').join("")+'</div>'}
@@ -317,7 +337,14 @@ function syncMainNav(){document.querySelectorAll("#mainNav .nav").forEach(b=>{co
 function render(){if(!data)return;syncMainNav();if(view==="home"){home();updateEditalMonitorBanner();}if(view==="planning")planning();if(view==="selection")selection();if(view==="research")research();if(view==="prep")prep();syncMainNav();updateTimer();updateDeadlineBanner()}
 function bindView(){
 $$("[data-check]").forEach(c=>c.addEventListener("change",async()=>{data.checks[c.dataset.check]=c.checked;await save();render()}));
-$$("[data-field]").forEach(e=>e.addEventListener("change",async()=>{set(data,e.dataset.field,e.value);await save();msg("Salvo no cofre local.")}));
+$("[data-field]").forEach(e=>{
+ const commit=async()=>{clearTimeout(e._saveTimer);set(data,e.dataset.field,e.value);await save();msg("Salvo no cofre local.");};
+ e.addEventListener("input",()=>{
+  set(data,e.dataset.field,e.value);setSaveIndicator("Alterações pendentes","pending");
+  clearTimeout(e._saveTimer);e._saveTimer=setTimeout(()=>save().catch(()=>msg("Falha ao salvar no navegador.")),650);
+ });
+ e.addEventListener("change",()=>{commit().catch(()=>msg("Falha ao salvar no navegador."));});
+});
 $$("[data-selection-tab]").forEach(b=>b.addEventListener("click",()=>{sTab=b.dataset.selectionTab;selection()}));
 $$("[data-research-tab]").forEach(b=>b.addEventListener("click",()=>{rTab=b.dataset.researchTab;research()}));
 $$("[data-prep-tab]").forEach(b=>b.addEventListener("click",()=>{pTab=b.dataset.prepTab;prep()}));
