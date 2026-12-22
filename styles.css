@@ -659,3 +659,58 @@ body{
 #appShell .topbar .top-actions #deadlineBanner small{color:#e4dce8 !important}
 #appShell #viewRoot .action-timeline .timeline-row{grid-template-columns:15px minmax(0,1fr) !important}
 #appShell #viewRoot .action-timeline .timeline-content{min-width:0;grid-column:2;overflow-wrap:anywhere}
+
+
+/* Grade dos indicadores e atalhos — estrutura do painel IFG, paleta UnB */
+#appShell #viewRoot .metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+  margin-bottom:17px;
+}
+#appShell #viewRoot .g3{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+#appShell #viewRoot .g2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+#appShell #viewRoot .metric-value{
+  color:var(--plum2);
+  font-size:29px;
+  font-weight:760;
+  line-height:1.2;
+  letter-spacing:-.04em;
+  margin:5px 0 2px;
+}
+#appShell #viewRoot .card{
+  padding:19px !important;
+  border-radius:13px;
+  box-shadow:var(--shadow);
+}
+@media(max-width:950px){
+  #appShell #viewRoot .metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #appShell #viewRoot .g3{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #appShell #viewRoot .g2{
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:650px){
+  #appShell #viewRoot .g3{
+    grid-template-columns:1fr;
+  }
+  #appShell #viewRoot .metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  #appShell #viewRoot .card{
+    padding:16px !important;
+  }
+}
