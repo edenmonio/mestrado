@@ -1110,3 +1110,10 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
  .main{margin-left:0;padding:24px 15px 45px}
  .heading{align-items:flex-start}
 }
+
+.save-indicator{font-size:9px;font-weight:800;line-height:1.4;padding:7px 9px;border-radius:7px;margin-top:9px;background:#f4eff6;color:#786280}
+.save-indicator.saving,.save-indicator.pending{background:#fbf3e8;color:#946b35}
+.save-indicator.saved{background:#edf5ef;color:#537a60}
+.save-indicator.error{background:#fff0f1;color:#a4485d}
+@media(max-width:820px){.save-indicator{font-size:8px;padding:6px 5px;text-align:center}}
+@media(max-width:650px){.save-indicator{display:none}}
