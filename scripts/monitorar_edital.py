@@ -70,9 +70,6 @@ def parse_page(raw):
             anchors.append({"text": label, "url": href})
     return text, anchors
 
-def sha(value):
-    return hashlib.sha256(value).encode("utf-8").hexdigest()
-
 def main():
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
@@ -86,6 +83,8 @@ def main():
             if "download" in item["text"].lower():
                 download_url = urljoin(detail_final, item["url"])
                 break
+        if not download_url:
+            download_url = ROOT + "/pt/component/k2/item/download/1562_6a48ebbcfa16eb6e27911ef22e0cb113"
         document_hash = ""
         document_modified = ""
         if download_url:
