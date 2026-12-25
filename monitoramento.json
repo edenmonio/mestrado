@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastCheckedAt": "2026-12-24T17:31:35+00:00",
-  "checkStatus": "ok",
-  "lastError": null,
+  "lastCheckedAt": "2026-12-25T17:29:17+00:00",
+  "checkStatus": "error",
+  "lastError": "<urlopen error timed out>",
   "baselineEstablishedAt": "2026-12-22T11:25:48+00:00",
   "signature": "ef9a441343097934a7a923defe7d9e919b6843349a02de9e5bf655c8d82c55b4",
   "documentSha256": "8df72ca0fdb6028789b1878417a630d75f12217b95e133be3f23e51e17025c56",
