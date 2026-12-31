@@ -1,11 +1,38 @@
 const KEY="ppgcinf.unb2027.v2",DB="ppgcinf-files-v1",$=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},dt=s=>{let p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])},fmt=s=>s?dt(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}):"MAI/27",days=s=>Math.ceil((dt(s)-dt(today()))/86400000),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),pct=(a,b)=>b?Math.round(100*a/b):0;
-const shiftScheduleFor=date=>{
+function shiftTypeFor(date){
  if(date<"2027-01-02")return null;
  const diff=Math.round((dt(date)-dt("2027-01-02"))/86400000);
- if(diff%2===0)return {type:"work",label:"Plantão 12x36",detail:"Dia de trabalho na escala 12x36. Não há estudo programado."};
- if(date==="2027-01-05")return {type:"commitment",label:"Compromisso pessoal",detail:"Dia reservado para seu compromisso. Não há estudo programado."};
- return {type:"study",label:"Dia de estudo",detail:"Folga da escala 12x36 · dia reservado para os estudos do mestrado."};
+ if(diff%2===0)return "work";
+ return date==="2027-01-05"?"commitment":"study";
+}
+function studyBlockAllocation(date){
+ if(shiftTypeFor(date)!=="study")return {ifg:0,unb:0,total:0};
+ if(date>"2027-02-12")return {ifg:0,unb:4,total:4};
+ if(date<"2027-01-03")return {ifg:0,unb:0,total:0};
+ const studyDates=[];
+ for(let d=dt("2027-01-03");d<=dt("2027-02-12");d.setDate(d.getDate()+1)){
+  const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(shiftTypeFor(iso)==="study")studyDates.push(iso);
+ }
+ const totalSlots=studyDates.length*4,unbSlots=Math.round(totalSlots*.3);
+ const unbPositions=new Set(Array.from({length:unbSlots},(_,i)=>Math.floor((i+.5)*totalSlots/Math.max(1,unbSlots))));
+ const dayIndex=studyDates.indexOf(date);let unb=0;
+ for(let block=0;block<4;block++)if(unbPositions.has(dayIndex*4+block))unb++;
+ return {ifg:4-unb,unb,total:4};
+}
+const shiftScheduleFor=date=>{
+ const type=shiftTypeFor(date);
+ if(type==="work")return {type:"work",label:"Plantão 12x36",detail:"Dia de trabalho na escala 12x36. Não há estudo programado."};
+ if(type==="commitment")return {type:"commitment",label:"Compromisso pessoal",detail:"Dia reservado para seu compromisso. Não há estudo programado."};
+ if(type==="study"){
+  const allocation=studyBlockAllocation(date);
+  const ifgHours=allocation.ifg*1.5,unbHours=allocation.unb*1.5;
+  const label=allocation.unb?("Estudo · IFG "+allocation.ifg+" / UnB "+allocation.unb):"Estudo · UnB";
+  const detail=date<="2027-02-12"?"Folga 12x36 · "+ifgHours.toLocaleString("pt-BR")+"h para IFG e "+unbHours.toLocaleString("pt-BR")+"h para UnB (blocos de 90 min).":"Folga 12x36 · 6h reservadas para a preparação da UnB após a prova do IFG.";
+  return {type:"study",label,detail};
+ }
+ return null;
 };
 const EVENTS=[
 ["is1","2027-01-25","Abertura do pedido de isenção","25/01, 7h, até 29/01, 18h · e-mail pgcinf.selecao@unb.br","fixed"],["is2","2027-01-29","Fim do pedido de isenção","Até 18h · envio exclusivo por e-mail.","fixed"],["is3","2027-02-03","Resultado dos pedidos de isenção","Data provável · 8h.","prob"],["is4","2027-02-05","Recurso da isenção","04 e 05/02 · 7h30 às 19h30.","fixed"],["is5","2027-02-17","Resultado dos recursos de isenção","Data provável · 18h.","prob"],["ins1","2027-01-25","Abertura das inscrições","SIGAA · Stricto Sensu → Processos Seletivos.","fixed"],["ins2","2027-03-05","Encerramento das inscrições","Até 23h59.","fixed"],["ins3","2027-03-17","Homologação das inscrições","Data provável · 8h.","prob"],["ins4","2027-03-19","Recurso das inscrições","18 e 19/03 · 7h às 18h.","fixed"],["ins5","2027-03-24","Resultado dos recursos das inscrições","Data provável · 18h.","prob"],["pe","2027-03-31","Prova escrita","9h · presencial na Faculdade de Ciência da Informação, campus Darcy Ribeiro.","fixed"],["pe1","2027-04-20","Resultado da prova escrita","Data provável · 18h.","prob"],["pe2","2027-04-23","Recurso da prova escrita","22 e 23/04 · 7h às 18h.","fixed"],["pe3","2027-04-27","Resultado dos recursos da prova escrita","Data provável · 18h.","prob"],["proj","2027-05-04","Resultado da avaliação dos projetos","Data provável · 18h.","prob"],["proj2","2027-05-06","Recurso do projeto","05 e 06/05 · 7h às 18h.","fixed"],["oral1","2027-05-11","Resultado dos recursos e convocação oral","Data provável · 18h.","prob"],["oral2","2027-05-17","Período das provas orais","17 a 21/05 · horário definido pela Comissão.","fixed"],["oral3","2027-05-24","Resultado da prova oral","Data provável · 18h.","prob"],["oral4","2027-05-26","Recurso da prova oral","25 e 26/05 · 7h às 18h.","fixed"],["oral5","2027-06-01","Resultado dos recursos da prova oral","Data provável · 18h.","prob"],["hetero",null,"Heteroidentificação","Maio de 2027 · data e horário a serem definidos pela COPEAA.","tbd"],["final1","2027-06-08","Resultado final","Data provável · 18h.","prob"],["final2","2027-06-22","Recurso ao Colegiado e ao DPG","09 a 22/06 · 7h30 às 19h30.","fixed"],["final3","2027-06-28","Resultado final após recursos","Data provável · 18h.","prob"],["entry","2027-06-30","Confirmação por escrito do ingresso","7h30 às 19h30.","fixed"]
