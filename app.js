@@ -2,13 +2,14 @@ const KEY="ppgcinf.unb2027.v2",DB="ppgcinf-files-v1",$=s=>document.querySelector
 const today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},dt=s=>{let p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])},fmt=s=>s?dt(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}):"MAI/27",days=s=>Math.ceil((dt(s)-dt(today()))/86400000),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),pct=(a,b)=>b?Math.round(100*a/b):0;
 function shiftTypeFor(date){
  if(date<"2027-01-02")return null;
+ if(date==="2027-02-14")return "exam";
  const diff=Math.round((dt(date)-dt("2027-01-02"))/86400000);
  if(diff%2===0)return "work";
  return date==="2027-01-05"?"commitment":"study";
 }
 function studyBlockAllocation(date){
  if(shiftTypeFor(date)!=="study")return {ifg:0,unb:0,total:0};
- if(date>"2027-02-12")return {ifg:0,unb:4,total:4};
+ if(date>"2027-02-14")return {ifg:0,unb:4,total:4};
  if(date<"2027-01-03")return {ifg:0,unb:0,total:0};
  const studyDates=[];
  for(let d=dt("2027-01-03");d<=dt("2027-02-12");d.setDate(d.getDate()+1)){
@@ -25,6 +26,7 @@ const shiftScheduleFor=date=>{
  const type=shiftTypeFor(date);
  if(type==="work")return {type:"work",label:"Plantão 12x36",detail:"Dia de trabalho na escala 12x36. Não há estudo programado."};
  if(type==="commitment")return {type:"commitment",label:"Compromisso pessoal",detail:"Dia reservado para seu compromisso. Não há estudo programado."};
+ if(type==="exam")return {type:"commitment",label:"Prova IFG",detail:"Dia reservado para a prova objetiva do IFG. Não há blocos de estudo programados."};
  if(type==="study"){
   const allocation=studyBlockAllocation(date);
   const ifgHours=allocation.ifg*1.5,unbHours=allocation.unb*1.5;
