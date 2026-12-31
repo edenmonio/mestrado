@@ -1571,3 +1571,20 @@ h1{font-size:30px}h2{font-size:17px}h3{font-size:14px}
  font-size:10px;
  line-height:1.2;
 }
+
+
+/* Rotina de trabalho e estudo 12x36 no calendário */
+.cal-cell.shift-work{background:#f0f2f6;border-color:#dce2ea;color:#596779}
+.cal-cell.shift-study{background:#eef6f1;border-color:#cfe4d7;color:#2f684f}
+.cal-cell.shift-commitment{background:#fff5e8;border-color:#efdec4;color:#8c642f}
+.cal-cell.shift-work.selected,.cal-cell.shift-study.selected,.cal-cell.shift-commitment.selected{background:var(--plum);border-color:var(--plum);color:#fff}
+.shift-day-label{font-size:9px;line-height:1.15;font-weight:750;max-width:100%;overflow-wrap:anywhere}
+.shift-legend{border-radius:6px;padding:3px 7px;background:#f0f2f6;color:#596779}
+.shift-legend.study{background:#eef6f1;color:#2f684f}
+.shift-legend.commitment{background:#fff5e8;color:#8c642f}
+.calendar-event.shift-event{margin:0 0 8px;padding:10px;border-radius:8px}
+.calendar-event.shift-work{background:#f0f2f6;color:#596779}
+.calendar-event.shift-study{background:#eef6f1;color:#2f684f}
+.calendar-event.shift-commitment{background:#fff5e8;color:#8c642f}
+.cal-cell.selected .shift-day-label{color:#fff}
+@media(max-width:560px){.shift-day-label{font-size:8px}}
