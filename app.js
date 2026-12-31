@@ -7,20 +7,25 @@ function shiftTypeFor(date){
  if(diff%2===0)return "work";
  return date==="2027-01-05"?"commitment":"study";
 }
+function studyScheduleConfig(){
+ let config={};try{config=JSON.parse(localStorage.getItem("edenmonio-study-schedule-12x36-v1")||"{}");}catch(e){}
+ return {blocks:Math.min(4,Math.max(2,Number(config.blocks)||4)),share:Math.min(90,Math.max(50,Number(config.share)||70))};
+}
 function studyBlockAllocation(date){
+ const config=studyScheduleConfig(),blocks=config.blocks;
  if(shiftTypeFor(date)!=="study")return {ifg:0,unb:0,total:0};
- if(date>"2027-02-14")return {ifg:0,unb:4,total:4};
+ if(date>"2027-02-14")return {ifg:0,unb:blocks,total:blocks};
  if(date<"2027-01-03")return {ifg:0,unb:0,total:0};
  const studyDates=[];
  for(let d=dt("2027-01-03");d<=dt("2027-02-12");d.setDate(d.getDate()+1)){
   const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   if(shiftTypeFor(iso)==="study")studyDates.push(iso);
  }
- const totalSlots=studyDates.length*4,unbSlots=Math.round(totalSlots*.3);
+ const totalSlots=studyDates.length*blocks,unbSlots=Math.round(totalSlots*(100-config.share)/100);
  const unbPositions=new Set(Array.from({length:unbSlots},(_,i)=>Math.floor((i+.5)*totalSlots/Math.max(1,unbSlots))));
  const dayIndex=studyDates.indexOf(date);let unb=0;
- for(let block=0;block<4;block++)if(unbPositions.has(dayIndex*4+block))unb++;
- return {ifg:4-unb,unb,total:4};
+ for(let block=0;block<blocks;block++)if(unbPositions.has(dayIndex*blocks+block))unb++;
+ return {ifg:blocks-unb,unb,total:blocks};
 }
 const shiftScheduleFor=date=>{
  const type=shiftTypeFor(date);
@@ -626,7 +631,7 @@ function calendarPage(){
   ...planItems.filter(x=>x.date&&x.date>=today()&&!x.done).map(x=>({date:x.date,title:x.title,detail:x.detail||x.area||"Atividade planejada",kind:"personal",source:"pessoal"})),
   ...shiftUpcoming
  ].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10);
- return '<section class="card calendar-card"><div class="calendar-head"><button class="secondary" id="calPrev">← Anterior</button><h2>'+month+'</h2><div class="buttonrow"><button class="secondary" id="calToday">Hoje</button><button class="secondary" id="calNext">Próximo →</button></div></div><div class="calendar-grid weekdays">'+["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>'<span>'+x+'</span>').join("")+'</div><div class="calendar-grid">'+cells+'</div><div class="calendar-legend"><span><i></i> Prazo ou atividade planejada</span><span class="shift-legend">Plantão 12x36</span><span class="shift-legend study">Dia de estudo</span><span class="shift-legend commitment">Compromisso / prova</span><span class="today-key">Hoje</span></div><p class="small">Até 12/02, os blocos das folgas são divididos entre IFG (70%) e UnB (30%). O dia 14/02 fica reservado à prova do IFG; a partir da folga seguinte, os quatro blocos de 90 minutos ficam disponíveis para a preparação da UnB.</p></section><section class="card mt"><div class="cardhead"><div><h2>Agenda do dia</h2><p class="small">'+new Date(selected+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})+'</p></div></div>'+(selectedHtml||'<div class="empty">Nenhum prazo ou atividade planejada para este dia.</div>')+'</section><section class="card mt"><h2>Próximos prazos e atividades</h2><div class="upcoming">'+(upcoming.length?upcoming.map(e=>'<div class="event"><div class="datebox"><b>'+fmt(e.date)+'</b><small>'+e.date.slice(0,4)+'</small></div><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail)+'</p></div>'+(e.source==="edital"?status({date:e.date,kind:e.kind}):e.source==="rotina"?'<span class="status">Rotina 12x36</span>':'<span class="status">Agenda pessoal</span>')+'</div>').join(""):'<div class="empty">Não há atividades futuras cadastradas.</div>')+'</div></section>';
+ return '<section class="card calendar-card"><div class="calendar-head"><button class="secondary" id="calPrev">← Anterior</button><h2>'+month+'</h2><div class="buttonrow"><button class="secondary" id="calToday">Hoje</button><button class="secondary" id="calNext">Próximo →</button></div></div><div class="calendar-grid weekdays">'+["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>'<span>'+x+'</span>').join("")+'</div><div class="calendar-grid">'+cells+'</div><div class="calendar-legend"><span><i></i> Prazo ou atividade planejada</span><span class="shift-legend">Plantão 12x36</span><span class="shift-legend study">Dia de estudo</span><span class="shift-legend commitment">Compromisso / prova</span><span class="today-key">Hoje</span></div><p class="small">Até 12/02, os '+studyScheduleConfig().blocks+' blocos das folgas são divididos entre IFG ('+studyScheduleConfig().share+'%) e UnB ('+(100-studyScheduleConfig().share)+'%). O dia 14/02 fica reservado à prova do IFG; a partir da folga seguinte, todos os blocos ficam disponíveis para a preparação da UnB.</p></section><section class="card mt"><div class="cardhead"><div><h2>Agenda do dia</h2><p class="small">'+new Date(selected+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})+'</p></div></div>'+(selectedHtml||'<div class="empty">Nenhum prazo ou atividade planejada para este dia.</div>')+'</section><section class="card mt"><h2>Próximos prazos e atividades</h2><div class="upcoming">'+(upcoming.length?upcoming.map(e=>'<div class="event"><div class="datebox"><b>'+fmt(e.date)+'</b><small>'+e.date.slice(0,4)+'</small></div><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail)+'</p></div>'+(e.source==="edital"?status({date:e.date,kind:e.kind}):e.source==="rotina"?'<span class="status">Rotina 12x36</span>':'<span class="status">Agenda pessoal</span>')+'</div>').join(""):'<div class="empty">Não há atividades futuras cadastradas.</div>')+'</div></section>';
 }
 function themesPage(){
  const guides=[
