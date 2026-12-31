@@ -35,8 +35,8 @@ const shiftScheduleFor=date=>{
  if(type==="study"){
   const allocation=studyBlockAllocation(date);
   const ifgHours=allocation.ifg*1.5,unbHours=allocation.unb*1.5;
-  const label=allocation.unb?("Estudo · IFG "+allocation.ifg+" / UnB "+allocation.unb):"Estudo · UnB";
-  const detail=date<="2027-02-12"?"Folga 12x36 · "+ifgHours.toLocaleString("pt-BR")+"h para IFG e "+unbHours.toLocaleString("pt-BR")+"h para UnB (blocos de 90 min).":"Folga 12x36 · 6h reservadas para a preparação da UnB após a prova do IFG.";
+  const label=allocation.unb?(allocation.ifg?("Estudo · IFG "+allocation.ifg+" / UnB "+allocation.unb):("Estudo · UnB "+allocation.unb)):"Estudo · IFG "+allocation.ifg;
+  const detail=date<="2027-02-12"?"Folga 12x36 · "+ifgHours.toLocaleString("pt-BR")+"h para IFG e "+unbHours.toLocaleString("pt-BR")+"h para UnB (blocos de 90 min).":"Folga 12x36 · "+unbHours.toLocaleString("pt-BR")+"h reservadas para a preparação da UnB após a prova do IFG.";
   return {type:"study",label,detail};
  }
  return null;
