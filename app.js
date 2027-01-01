@@ -9,7 +9,11 @@ function shiftTypeFor(date){
 }
 function studyScheduleConfig(){
  let config={};try{config=JSON.parse(localStorage.getItem("edenmonio-study-schedule-12x36-v1")||"{}");}catch(e){}
- return {blocks:Math.min(4,Math.max(2,Number(config.blocks)||4)),share:Math.min(90,Math.max(50,Number(config.share)||70))};
+ if(config.version!=="six-blocks-v1"){
+  config={blocks:6,share:70,version:"six-blocks-v1"};
+  try{localStorage.setItem("edenmonio-study-schedule-12x36-v1",JSON.stringify(config));}catch(e){}
+ }
+ return {blocks:Math.min(6,Math.max(2,Number(config.blocks)||6)),share:Math.min(90,Math.max(50,Number(config.share)||70))};
 }
 function studyBlockAllocation(date){
  const config=studyScheduleConfig(),blocks=config.blocks;
@@ -29,14 +33,14 @@ function studyBlockAllocation(date){
 }
 const shiftScheduleFor=date=>{
  const type=shiftTypeFor(date);
- if(type==="work")return {type:"work",label:"Trabalho",detail:"Dia de trabalho. Não há estudo programado."};
- if(type==="commitment")return {type:"commitment",label:"Compromisso pessoal",detail:"Dia reservado para seu compromisso. Não há estudo programado."};
+ if(type==="work")return {type:"work",label:"Sem blocos de estudo",detail:"Não há blocos de estudo programados neste dia."};
+ if(type==="commitment")return {type:"commitment",label:"Sem blocos de estudo",detail:"Não há blocos de estudo programados neste dia."};
  if(type==="exam")return {type:"commitment",label:"Prova IFG",detail:"Dia reservado para a prova objetiva do IFG. Não há blocos de estudo programados."};
  if(type==="study"){
   const allocation=studyBlockAllocation(date);
   const ifgHours=allocation.ifg*1.5,unbHours=allocation.unb*1.5;
   const label=allocation.unb?(allocation.ifg?("Estudo · IFG "+allocation.ifg+" / UnB "+allocation.unb):("Estudo · UnB "+allocation.unb)):"Estudo · IFG "+allocation.ifg;
-  const detail=date<="2027-02-12"?"Folga 12x36 · "+ifgHours.toLocaleString("pt-BR")+"h para IFG e "+unbHours.toLocaleString("pt-BR")+"h para UnB (blocos de 90 min).":"Folga 12x36 · "+unbHours.toLocaleString("pt-BR")+"h reservadas para a preparação da UnB após a prova do IFG.";
+  const detail=date<="2027-02-12"?"Blocos de estudo distribuídos entre IFG e UnB: "+ifgHours.toLocaleString("pt-BR")+"h para IFG e "+unbHours.toLocaleString("pt-BR")+"h para UnB.":"Blocos de estudo reservados à preparação da UnB após a prova do IFG.";
   return {type:"study",label,detail};
  }
  return null;
@@ -606,27 +610,83 @@ if(rTab==="plan")h+=projectPlanPage();
 if(rTab==="ideas")h+='<div class="grid g2"><section class="card"><h2>Caderno de ideias</h2><form id="ideaForm" class="mt"><div class="field"><label>Assunto</label><input name="title" required></div><div class="field"><label>Registro</label><textarea class="large" name="body" required></textarea></div><button class="primary">Guardar ideia</button></form></section><section class="card"><h2>Ideias registradas</h2>'+(data.research.ideas.length?data.research.ideas.map((x,i)=>'<div class="listcard"><div class="buttonrow" style="justify-content:space-between"><b>'+esc(x.title)+'</b><button class="btn-small" data-del-idea="'+i+'">Excluir</button></div><p>'+esc(x.date)+'</p><p>'+esc(x.body)+'</p></div>').join(""):'<div class="empty">Ainda não há ideias registradas.</div>')+'</section></div>';
 $("#viewRoot").innerHTML=h;bindView()}
 
+function unbStudyTaskFor(index,date){
+ const beforeApplication=[
+  {short:"Projeto",title:"Projeto de pesquisa — recorte, problema e objetivos",detail:"Avançar na delimitação do tema, formulação do problema, objetivos e coerência do projeto."},
+  {short:"Tema 1",title:"Tema 1 — Informação como objeto de estudo da Ciência da Informação",detail:"Estudar conceitos de informação, dado e conhecimento; dimensões semânticas, sociais e contextuais; produção, circulação, organização, acesso e uso."},
+  {short:"Tema 2",title:"Tema 2 — Perspectivas epistemológicas e dimensões sociais da Ciência da Informação",detail:"Estudar paradigmas, fundamentos epistemológicos, historicidade, sujeitos, instituições, poder, cultura e desigualdades."},
+  {short:"Tema 3",title:"Tema 3 — Interdisciplinaridade na Ciência da Informação",detail:"Estudar os diálogos da Ciência da Informação com Biblioteconomia, Arquivologia, Computação, Comunicação, Sociologia e Filosofia."},
+  {short:"Bibliografia",title:"Leitura e fichamento da bibliografia dos temas",detail:"Ler os textos de referência e registrar conceitos, argumentos, autores e páginas no Caderno."}
+ ];
+ const beforeWritten=[
+  {short:"Tema 1",title:"Tema 1 — Informação como objeto de estudo da Ciência da Informação",detail:"Revisar conceitos e autores e construir uma síntese argumentativa."},
+  {short:"Tema 2",title:"Tema 2 — Perspectivas epistemológicas e dimensões sociais",detail:"Relacionar paradigmas, contexto, poder, memória, cidadania e dimensões sociais."},
+  {short:"Tema 3",title:"Tema 3 — Interdisciplinaridade na Ciência da Informação",detail:"Comparar multidisciplinaridade, interdisciplinaridade e transdisciplinaridade."},
+  {short:"Síntese",title:"Síntese comparativa dos três temas",detail:"Conectar conceitos e autores sem reduzir os temas a definições isoladas."},
+  {short:"Resposta",title:"Estruturação de respostas discursivas",detail:"Organizar introdução, desenvolvimento, exemplos, relações entre autores e conclusão."}
+ ];
+ const oralPrep=[
+  {short:"Projeto",title:"Prova oral — apresentação e defesa do projeto",detail:"Apresentar problema, objetivos, justificativa, referencial e método com coerência."},
+  {short:"Trajetória",title:"Prova oral — trajetória acadêmica e currículo Lattes",detail:"Relacionar formação, experiências e produção acadêmica ao projeto."},
+  {short:"Autores",title:"Prova oral — autores e referências do projeto",detail:"Revisar fundamentos teóricos e justificar as escolhas bibliográficas."},
+  {short:"Arguição",title:"Prova oral — perguntas e arguição",detail:"Treinar respostas claras sobre recorte, viabilidade, método e contribuição da pesquisa."},
+  {short:"Linha",title:"Prova oral — aderência à linha de pesquisa",detail:"Explicar a relação entre o projeto, a linha escolhida e as diretrizes de pesquisa."}
+ ];
+ const tasks=date<="2027-03-05"?beforeApplication:date<="2027-03-30"?beforeWritten:oralPrep;
+ return tasks[index%tasks.length];
+}
+function unbStudyBlocksForDate(date){
+ const cfg=studyScheduleConfig(),blocks=cfg.blocks;
+ if(shiftTypeFor(date)!=="study"||date>"2027-05-16")return [];
+ if(date<="2027-02-12"){
+  const studyDates=[];
+  for(let d=dt("2027-01-03");d<=dt("2027-02-12");d.setDate(d.getDate()+1)){
+   const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+   if(shiftTypeFor(iso)==="study")studyDates.push(iso);
+  }
+  const totalSlots=studyDates.length*blocks,unbSlots=Math.round(totalSlots*(100-cfg.share)/100);
+  const positions=new Set(Array.from({length:unbSlots},(_,i)=>Math.floor((i+.5)*totalSlots/Math.max(1,unbSlots))));
+  const dayIndex=studyDates.indexOf(date);if(dayIndex<0)return [];
+  let unbIndex=0;const out=[];
+  for(let pos=0;pos<totalSlots;pos++){
+   if(!positions.has(pos))continue;
+   if(Math.floor(pos/blocks)===dayIndex)out.push({block:pos%blocks+1,...unbStudyTaskFor(unbIndex,date)});
+   unbIndex++;
+  }
+  return out;
+ }
+ let priorStudyDays=0;
+ for(let d=dt("2027-02-16");d<dt(date);d.setDate(d.getDate()+1)){
+  const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(shiftTypeFor(iso)==="study")priorStudyDays++;
+ }
+ return Array.from({length:blocks},(_,i)=>({block:i+1,...unbStudyTaskFor(priorStudyDays*blocks+i,date)}));
+}
 function calendarPage(){
  const y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,daysIn=new Date(y,m+1,0).getDate();
  const month=calDate.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
- const selected=calSelected||today(),selectedEvents=EVENTS.filter(e=>e.date===selected),planItems=(data.planning&&data.planning.items)||[],selectedPlans=planItems.filter(x=>x.date===selected),selectedShift=shiftScheduleFor(selected);
+ const selected=calSelected||today(),selectedEvents=EVENTS.filter(e=>e.date===selected),planItems=(data.planning&&data.planning.items)||[],selectedPlans=planItems.filter(x=>x.date===selected),selectedStudies=unbStudyBlocksForDate(selected);
  let cells="";
  for(let n=0;n<start;n++)cells+='<div class="cal-cell blank"></div>';
  for(let d=1;d<=daysIn;d++){
   let dayKey=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-  const dayEvents=EVENTS.filter(e=>e.date===dayKey),dayPlans=planItems.filter(x=>x.date===dayKey);
-  let ev=dayEvents.length>0||dayPlans.length>0,active=dayKey===selected;
+  const dayEvents=EVENTS.filter(e=>e.date===dayKey),dayPlans=planItems.filter(x=>x.date===dayKey),dayStudies=unbStudyBlocksForDate(dayKey);
+  let ev=dayEvents.length>0||dayPlans.length>0||dayStudies.length>0,active=dayKey===selected;
   const labels=[...dayEvents.map(e=>e.title),...dayPlans.map(x=>x.title)];
   const eventLabel=labels.length?'<small class="calendar-deadline-label" style="display:block;font-size:9px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;margin-top:3px">'+labels.map(x=>esc(x)).join(" · ")+'</small>':"";
-  cells+='<button class="cal-cell '+(active?'selected ':'')+(dayKey===today()?'today ':'')+(ev?'has-event ':'')+'" data-cal-day="'+dayKey+'"><b>'+d+'</b>'+eventLabel+'</button>';
+  const studyNames=[...new Set(dayStudies.map(x=>x.short))];
+  const studyLabel=studyNames.length?'<small class="calendar-study-label" style="display:block;font-size:9px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;margin-top:3px">UnB: '+studyNames.map(x=>esc(x)).join(" · ")+'</small>':"";
+  cells+='<button class="cal-cell '+(active?'selected ':'')+(dayKey===today()?'today ':'')+(ev?'has-event ':'')+'" data-cal-day="'+dayKey+'"><b>'+d+'</b>'+studyLabel+eventLabel+'</button>';
  }
- const selectedHtml=selectedEvents.map(e=>'<div class="calendar-event"><b>'+esc(e.title)+'</b><p>'+esc(e.detail)+'</p>'+status(e)+'</div>').join("")+
+ const selectedStudyHtml=selectedStudies.map(x=>'<div class="calendar-event study-event"><b>Bloco '+x.block+' · '+esc(x.title)+'</b><p>90 minutos · '+esc(x.detail)+'</p><span class="status">Estudo previsto</span></div>').join("");
+ const selectedHtml=selectedStudyHtml+
+  selectedEvents.map(e=>'<div class="calendar-event"><b>'+esc(e.title)+'</b><p>'+esc(e.detail)+'</p>'+status(e)+'</div>').join("")+
   selectedPlans.map(x=>'<div class="calendar-event personal-event"><b>'+esc(x.title)+'</b><p>'+esc(x.detail||x.area||"Atividade planejada")+'</p><span class="status">'+(x.done?"Concluída":"Planejamento pessoal")+'</span></div>').join("");
  const upcoming=[
   ...EVENTS.filter(e=>e.date&&e.date>=today()).map(e=>({date:e.date,title:e.title,detail:e.detail,kind:e.kind,source:"edital"})),
   ...planItems.filter(x=>x.date&&x.date>=today()&&!x.done).map(x=>({date:x.date,title:x.title,detail:x.detail||x.area||"Atividade planejada",kind:"personal",source:"pessoal"}))
  ].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10);
- return '<section class="card calendar-card"><div class="calendar-head"><button class="secondary" id="calPrev">← Anterior</button><h2>'+month+'</h2><div class="buttonrow"><button class="secondary" id="calToday">Hoje</button><button class="secondary" id="calNext" '+(y===2027&&m>=5?'disabled':'')+'>Próximo →</button></div></div><div class="calendar-grid weekdays">'+["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>'<span>'+x+'</span>').join("")+'</div><div class="calendar-grid">'+cells+'</div><div class="calendar-legend"><span><i></i> Prazo ou atividade planejada</span><span class="today-key">Hoje</span></div><p class="small">Este calendário acompanha a seleção 2027/2 até 30/06/2027. Até 12/02, os '+studyScheduleConfig().blocks+' blocos das folgas são divididos entre IFG ('+studyScheduleConfig().share+'%) e UnB ('+(100-studyScheduleConfig().share)+'%). O dia 14/02 fica reservado à prova do IFG; a partir da folga seguinte, todos os blocos ficam disponíveis para a preparação da UnB.</p></section><section class="card mt"><div class="cardhead"><div><h2>Agenda do dia</h2><p class="small">'+new Date(selected+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})+'</p></div></div>'+(selectedHtml||'<div class="empty">Nenhum prazo ou atividade planejada para este dia.</div>')+'</section><section class="card mt"><h2>Próximos prazos e atividades</h2><div class="upcoming">'+(upcoming.length?upcoming.map(e=>'<div class="event"><div class="datebox"><b>'+fmt(e.date)+'</b><small>'+e.date.slice(0,4)+'</small></div><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail)+'</p></div>'+(e.source==="edital"?status({date:e.date,kind:e.kind}):'<span class="status">Agenda pessoal</span>')+'</div>').join(""):'<div class="empty">Não há atividades futuras cadastradas.</div>')+'</div></section>';
+ return '<section class="card calendar-card"><div class="calendar-head"><button class="secondary" id="calPrev">← Anterior</button><h2>'+month+'</h2><div class="buttonrow"><button class="secondary" id="calToday">Hoje</button><button class="secondary" id="calNext" '+(y===2027&&m>=5?'disabled':'')+'>Próximo →</button></div></div><div class="calendar-grid weekdays">'+["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>'<span>'+x+'</span>').join("")+'</div><div class="calendar-grid">'+cells+'</div><div class="calendar-legend"><span><i></i> Prazo, atividade ou estudo previsto</span><span class="today-key">Hoje</span></div><p class="small">Até 12/02, os blocos são divididos entre IFG (70%) e UnB (30%). Após a prova do IFG, os blocos de estudo ficam destinados à preparação da UnB. Os temas e tarefas aparecem ao selecionar cada dia.</p></section><section class="card mt"><div class="cardhead"><div><h2>Agenda do dia</h2><p class="small">'+new Date(selected+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})+'</p></div></div>'+(selectedHtml||'<div class="empty">Nenhum prazo, estudo ou atividade planejada para este dia.</div>')+'</section><section class="card mt"><h2>Próximos prazos e atividades</h2><div class="upcoming">'+(upcoming.length?upcoming.map(e=>'<div class="event"><div class="datebox"><b>'+fmt(e.date)+'</b><small>'+e.date.slice(0,4)+'</small></div><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail)+'</p></div>'+(e.source==="edital"?status({date:e.date,kind:e.kind}):'<span class="status">Agenda pessoal</span>')+'</div>').join(""):'<div class="empty">Não há atividades futuras cadastradas.</div>')+'</div></section>';
 }
 function themesPage(){
  const guides=[
