@@ -616,7 +616,7 @@ function calendarPage(){
   let dayKey=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
   const shift=shiftScheduleFor(dayKey),shiftClass=shift?"shift-"+shift.type:"";
   let ev=EVENTS.some(e=>e.date===dayKey)||planItems.some(x=>x.date===dayKey)||!!shift,active=dayKey===selected;
-  cells+='<button class="cal-cell '+(active?'selected ':'')+(dayKey===today()?'today ':'')+(ev?'has-event ':'')+shiftClass+'" data-cal-day="'+dayKey+'"><b>'+d+'</b>'+(shift?'<small class="shift-day-label">'+esc(shift.label)+'</small>':(ev?'<i></i>':''))+'</button>';
+  const dayEvents=EVENTS.filter(e=>e.date===dayKey);\n  const eventLabel=dayEvents.length?'<small class="calendar-deadline-label">'+esc(dayEvents.length===1?dayEvents[0].title:(dayEvents.length+" prazos"))+'</small>':"";\n  cells+='<button class="cal-cell '+(active?'selected ':'')+(dayKey===today()?'today ':'')+(ev?'has-event ':'')+shiftClass+'" data-cal-day="'+dayKey+'"><b>'+d+'</b>'+(shift?'<small class="shift-day-label">'+esc(shift.label)+'</small>':(ev?'<i></i>':''))+eventLabel+'</button>';
  }
  const selectedShiftHtml=selectedShift?'<div class="calendar-event shift-event shift-'+selectedShift.type+'"><b>'+esc(selectedShift.label)+'</b><p>'+esc(selectedShift.detail)+'</p><span class="status">Trabalho</span></div>':"";
  const selectedHtml=selectedShiftHtml+selectedEvents.map(e=>'<div class="calendar-event"><b>'+esc(e.title)+'</b><p>'+esc(e.detail)+'</p>'+status(e)+'</div>').join("")+
